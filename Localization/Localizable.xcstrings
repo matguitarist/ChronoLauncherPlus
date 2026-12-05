@@ -81,6 +81,26 @@
         }
       }
     },
+    "%lld shaders installed": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld shaders installés"
+          }
+        }
+      }
+    },
+    "%lld%%": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld %%"
+          }
+        }
+      }
+    },
     ".nds, or a .zip or .7z holding one": {
       "localizations": {
         "fr": {
@@ -247,6 +267,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Succès indisponibles"
+          }
+        }
+      }
+    },
+    "Active shader": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shader actif"
           }
         }
       }
@@ -3317,6 +3347,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mettre à jour Egg of Time"
+          }
+        }
+      }
+    },
+    "Update Shaders": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mettre à jour les shaders"
           }
         }
       }

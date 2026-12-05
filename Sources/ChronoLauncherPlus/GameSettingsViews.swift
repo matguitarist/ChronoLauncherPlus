@@ -77,7 +77,13 @@ struct DisplaySettingsView: View {
                 }
                 if let progress = model.shaderDownloadProgress {
                     ProgressView(value: progress) {
-                        Text("Downloading RetroArch shaders…")
+                        HStack {
+                            Text("Downloading RetroArch shaders…")
+                            Spacer()
+                            Text("\(Int((progress * 100).rounded()))%")
+                                .monospacedDigit()
+                                .foregroundStyle(.secondary)
+                        }
                     }
                 }
                 if let error = model.shaderError {
@@ -85,20 +91,32 @@ struct DisplaySettingsView: View {
                         .symbolRenderingMode(.multicolor)
                 }
                 HStack {
+                    if !installedShaders.isEmpty {
+                        Text("\(installedShaders.count) shaders installed")
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                    }
                     Spacer()
                     if hasRetroArchPack {
+                        Button("Update Shaders") {
+                            Task {
+                                await model.downloadRetroArchShaders(for: profile, force: true)
+                                refreshShaders(profile)
+                            }
+                        }
+                        .disabled(model.isPlaying || model.shaderDownloadProgress != nil)
                         Button("Remove RetroArch Shaders") {
                             model.removeRetroArchShaders(from: profile)
+                            refreshShaders(profile)
                             if !installedShaders.contains(where: { $0.key == settings.shader }) {
                                 settings.shader = "off"
                             }
-                            refreshShaders(profile)
                         }
                         .disabled(model.isPlaying || model.shaderDownloadProgress != nil)
                     } else {
                         Button("Download RetroArch Shaders") {
                             Task {
-                                await model.downloadRetroArchShaders(for: profile)
+                                await model.downloadRetroArchShaders(for: profile, force: false)
                                 refreshShaders(profile)
                             }
                         }
@@ -154,15 +172,18 @@ struct DisplaySettingsView: View {
 }
 
 extension AppModel {
-    func downloadRetroArchShaders(for profile: Profile) async {
+    func downloadRetroArchShaders(for profile: Profile, force: Bool = false) async {
         guard shaderDownloadProgress == nil else { return }
         shaderError = nil
         shaderDownloadProgress = 0
         let cache = DataFolder.shaders
         let gameFolder = profile.gameFolder
-        log.post(.info, "Downloading RetroArch GLSL shaders from libretro/glsl-shaders", source: "Shaders")
+        log.post(.info, force ? "Updating RetroArch GLSL shaders from libretro/glsl-shaders" : "Downloading RetroArch GLSL shaders from libretro/glsl-shaders", source: "Shaders")
         let result = await Task.detached(priority: .userInitiated) { () async -> Result<Int, RetroArchFilter.Failure> in
             do throws(RetroArchFilter.Failure) {
+                if force {
+                    try? FileManager.default.removeItem(at: cache)
+                }
                 try await RetroArchFilter.download(into: cache) { p in
                     Task { @MainActor in self.shaderDownloadProgress = p }
                 }
