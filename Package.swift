@@ -1,0 +1,62 @@
+// swift-tools-version: 6.2
+import PackageDescription
+
+let package = Package(
+    name: "ChronoLauncherPlus",
+    platforms: [.macOS(.v26)],
+    dependencies: [
+        .package(url: "https://github.com/sparkle-project/Sparkle", from: "2.6.0"),
+        // The Log page's viewer, shared by my Mac apps.
+        .package(url: "https://github.com/matguitarist/LogKit", from: "0.6.0"),
+        // Runs Egg of Time with output read safely.
+        .package(url: "https://github.com/matguitarist/ProcessKit", from: "0.2.1"),
+        // Save backups, problem report zips, Egg of Time release zips, and ROMs read out of a .zip or .7z.
+        .package(url: "https://github.com/matguitarist/ArchiveKit", from: "0.2.0"),
+        // Egg of Time GitHub releases downloaded and verified against SHA-256.
+        .package(url: "https://github.com/matguitarist/DownloadKit", from: "0.2.0"),
+        // Moving the data folder to another disk without losing a file.
+        .package(url: "https://github.com/matguitarist/FileKit", from: "0.2.0"),
+        // The self-test's lines and exit code, the snapshots and the /tmp guard.
+        .package(url: "https://github.com/matguitarist/AppTestKit", from: "0.2.0"),
+        // RetroAchievements sign-in and game achievements, shared with Attic and the other launchers.
+        .package(url: "https://github.com/matguitarist/AchievementsKit", from: "0.1.0"),
+    ],
+    targets: [
+        // Rules and data logic with no SwiftUI, so tests run without the app.
+        .target(
+            name: "ChronoLauncherPlusKit",
+            dependencies: [
+                .product(name: "LogKit", package: "LogKit"),
+                .product(name: "ProcessKit", package: "ProcessKit"),
+                .product(name: "ArchiveKit", package: "ArchiveKit"),
+                .product(name: "DownloadKit", package: "DownloadKit"),
+            ]
+        ),
+        .executableTarget(
+            name: "ChronoLauncherPlus",
+            dependencies: [
+                "ChronoLauncherPlusKit",
+                .product(name: "Sparkle", package: "Sparkle"),
+                .product(name: "LogKitUI", package: "LogKit"),
+                .product(name: "ProcessKit", package: "ProcessKit"),
+                .product(name: "ArchiveKit", package: "ArchiveKit"),
+                .product(name: "DownloadKit", package: "DownloadKit"),
+                .product(name: "FileKit", package: "FileKit"),
+                .product(name: "AppTestKit", package: "AppTestKit"),
+                .product(name: "AchievementsKitUI", package: "AchievementsKit"),
+            ],
+            // App code runs on the main thread unless you say otherwise.
+            swiftSettings: [.defaultIsolation(MainActor.self)],
+            // Sparkle.framework sits in Contents/Frameworks (build.sh copies it).
+            linkerSettings: [.unsafeFlags(["-Xlinker", "-rpath", "-Xlinker", "@executable_path/../Frameworks"])]
+        ),
+        .testTarget(
+            name: "ChronoLauncherPlusKitTests",
+            dependencies: [
+                "ChronoLauncherPlusKit",
+                .product(name: "ProcessKit", package: "ProcessKit"),
+                .product(name: "DownloadKit", package: "DownloadKit"),
+            ]
+        ),
+    ]
+)

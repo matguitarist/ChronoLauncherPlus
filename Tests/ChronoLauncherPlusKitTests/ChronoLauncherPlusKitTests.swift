@@ -1,0 +1,152 @@
+import ChronoLauncherPlusKit
+import Foundation
+import Testing
+
+@Suite("ChronoLauncherPlusKit")
+struct ChronoLauncherPlusKitTests {
+    @Test("NDS header title and game code parsing")
+    func romHeaderParsing() {
+        var data = Data(count: 64)
+        let title = Data("CHRONO TRIG\0".utf8)
+        let code = Data("YQUE".utf8)
+        data.replaceSubrange(0..<12, with: title)
+        data.replaceSubrange(12..<16, with: code)
+        #expect(ROMCheck.readHeaderTitle(from: data) == "CHRONO TRIG")
+        #expect(ROMCheck.readGameCode(from: data) == "YQUE")
+    }
+
+    @Test("ROMCheck rejects wrong size")
+    func romWrongSize() {
+        let tiny = Data(repeating: 0, count: 1024)
+        #expect(throws: ROMCheck.Problem.wrongSize) {
+            _ = try ROMCheck.verify(data: tiny)
+        }
+    }
+
+    @Test("eggoftime.ini round-trip preserves known and unknown keys")
+    func gameSettingsRoundTrip() {
+        let input = """
+        # Egg of Time settings
+        window = fullscreen
+        layout = stacked
+        aspect = ultrawide
+        zoom = 85
+        resolution = 4
+        fps = 120
+        vsync = off
+        filter = lcd
+        color = strong
+        fillsides = on
+        minimap = on
+        minimapsize = small
+        minimapbg = shadow
+        language = french
+        skiplogos = on
+        skipintro = on
+        mods = off
+        ffmusic = normal
+        ffsound = music
+        cheatexp = 4
+        cheattp = 2
+        cheathp = on
+        cheatmp = on
+        cheatgold = on
+        custom_future_key = hello
+        """
+        let parsed = GameSettings.parse(input)
+        #expect(parsed.windowMode == .fullscreen)
+        #expect(parsed.layout == .stacked)
+        #expect(parsed.aspect == .ultrawide)
+        #expect(parsed.zoom == .eightyFive)
+        #expect(parsed.resolution == .x4)
+        #expect(parsed.fps == .fps120)
+        #expect(parsed.vsync == false)
+        #expect(parsed.filter == .lcd)
+        #expect(parsed.color == .strong)
+        #expect(parsed.fillSides == true)
+        #expect(parsed.minimap == true)
+        #expect(parsed.minimapSize == .small)
+        #expect(parsed.minimapBackground == .shadow)
+        #expect(parsed.language == .french)
+        #expect(parsed.skipLogos == true)
+        #expect(parsed.skipIntro == true)
+        #expect(parsed.modsEnabled == false)
+        #expect(parsed.ffMusic == .normal)
+        #expect(parsed.ffSound == .music)
+        #expect(parsed.cheatExp == .x4)
+        #expect(parsed.cheatTp == .x2)
+        #expect(parsed.cheatHp == true)
+        #expect(parsed.cheatMp == true)
+        #expect(parsed.cheatGold == true)
+
+        let serialized = parsed.serialize()
+        #expect(serialized.contains("custom_future_key = hello"))
+        #expect(GameSettings.parse(serialized) == parsed)
+    }
+
+    @Test("controls.ini round-trip")
+    func controlsRoundTrip() {
+        var cfg = ControlsConfig()
+        cfg.icons = .nintendo
+        cfg.keys[.a] = "Space"
+        cfg.keys[.savestate] = "F5"
+        cfg.pads[.fastforward] = "lefttrigger"
+        let reparsed = ControlsConfig.parse(cfg.serialize())
+        #expect(reparsed == cfg)
+    }
+
+    @Test("SaveImport normalizes raw 64 KiB .sav and DeSmuME .dsv")
+    func saveImportNormalization() throws {
+        let raw = Data(repeating: 0x5A, count: SaveImport.size)
+        #expect(try SaveImport.normalize(data: raw) == raw)
+
+        var dsv = raw
+        dsv.append(Data("|-DESMUME SAVE-|padding".utf8))
+        #expect(try SaveImport.normalize(data: dsv) == raw)
+
+        let empty = Data(repeating: 0xFF, count: SaveImport.size)
+        #expect(throws: SaveImport.Problem.empty) {
+            _ = try SaveImport.normalize(data: empty)
+        }
+
+        let short = Data(repeating: 1, count: 1024)
+        #expect(throws: SaveImport.Problem.wrongSize(1024)) {
+            _ = try SaveImport.normalize(data: short)
+        }
+    }
+
+    @Test("ProfileName cleaning and copy numbering")
+    func profileNameRules() {
+        #expect(ProfileName.clean("  New   Game+ \n ", fallback: "Chrono Trigger") == "New Game+")
+        #expect(ProfileName.clean("   ", fallback: "Chrono Trigger") == "Chrono Trigger")
+        #expect(ProfileName.copy(of: "Chrono Trigger", existing: ["Chrono Trigger", "Chrono Trigger Copy"], suffix: "Copy") == "Chrono Trigger Copy 2")
+    }
+
+    @Test("GameReport excludes ROMs and RetroAchievements credentials")
+    func reportExcludesSensitiveFiles() throws {
+        let dir = FileManager.default.temporaryDirectory.appending(path: "ChronoReportTest-\(UUID().uuidString)", directoryHint: .isDirectory)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try Data("ok".utf8).write(to: dir.appending(path: "eggoftime.log"))
+        try Data("token = secret".utf8).write(to: dir.appending(path: "retroachievements.ini"))
+        try Data("rom".utf8).write(to: dir.appending(path: "CT.nds"))
+        let files = GameReport.files(game: dir, sessionLog: nil)
+        #expect(files.map(\.lastPathComponent) == ["eggoftime.log"])
+    }
+
+    @Test("ReleaseNotes splits headings, paragraphs, and bullets")
+    func releaseNotesParsing() {
+        let md = """
+        ## Fixes
+        - Fixed tearing on macOS
+          when vsync is off
+        Thanks for playing!
+        """
+        let blocks = ReleaseNotes.blocks(md)
+        #expect(blocks == [
+            .heading("Fixes"),
+            .bullet("Fixed tearing on macOS when vsync is off"),
+            .paragraph("Thanks for playing!"),
+        ])
+    }
+}
