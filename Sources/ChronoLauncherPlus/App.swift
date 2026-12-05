@@ -176,6 +176,10 @@ final class AppModel {
     var checkingGameUpdates = false
     var showReleaseNotes = false
 
+    var shaderDownloadProgress: Double?
+    var shaderError: String?
+    var shadersRevision = 0
+
     var dataMove: (done: Int64, total: Int64)?
     var dataMoveError: String?
     var dataFolderMoves = 0
@@ -327,6 +331,7 @@ nonisolated enum DataFolder {
     static var profiles: URL { url.appending(path: "Profiles", directoryHint: .isDirectory) }
     static var downloads: URL { url.appending(path: "Downloads", directoryHint: .isDirectory) }
     static var releases: URL { url.appending(path: "Releases", directoryHint: .isDirectory) }
+    static var shaders: URL { url.appending(path: "Shaders/glsl", directoryHint: .isDirectory) }
     static var runROM: URL { url.appending(path: "RunROM", directoryHint: .isDirectory) }
     static var keptSaves: URL { url.appending(path: "Kept Saves", directoryHint: .isDirectory) }
     static var updateCache: URL { url.appending(path: "latest-release.json") }

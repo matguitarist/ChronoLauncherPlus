@@ -149,4 +149,23 @@ struct ChronoLauncherPlusKitTests {
             .paragraph("Thanks for playing!"),
         ])
     }
+
+    @Test("RetroArchFilter scans GLSL and Slang shaders in mods/shaders")
+    func retroArchShaderScanning() throws {
+        let dir = FileManager.default.temporaryDirectory.appending(path: "ChronoShadersTest-\(UUID().uuidString)", directoryHint: .isDirectory)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let glslPreset = dir.appending(path: "mods/shaders/glsl/crt/crt-lottes.glslp")
+        let glslSub = dir.appending(path: "mods/shaders/glsl/crt/shaders/crt-lottes.glsl")
+        let slangPreset = dir.appending(path: "mods/shaders/slang/crt/crt-royale.slangp")
+        try FileManager.default.createDirectory(at: glslSub.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: slangPreset.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data("shaders = 1".utf8).write(to: glslPreset)
+        try Data("void main() {}".utf8).write(to: glslSub)
+        try Data("shaders = 1".utf8).write(to: slangPreset)
+
+        let found = RetroArchFilter.installedShaders(in: dir)
+        #expect(found.map(\.key) == ["glsl/crt/crt-lottes.glslp", "slang/crt/crt-royale.slangp"])
+        #expect(found.first?.label == "CRT-Lottes")
+        #expect(found.last?.isSlang == true)
+    }
 }

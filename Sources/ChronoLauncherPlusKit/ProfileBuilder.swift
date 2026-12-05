@@ -81,6 +81,14 @@ public enum ProfileBuilder {
             if fm.fileExists(atPath: srcLicense.path) {
                 try fm.moveItem(at: srcLicense, to: assembled.appending(path: "LICENSE.md"))
             }
+            // Preserve librashader.dylib for Slang shaders (Egg of Time loads it from rt_install_dir()).
+            for candidate in [srcResources.appending(path: "librashader.dylib"), srcFrameworks.appending(path: "librashader.dylib")] {
+                if fm.fileExists(atPath: candidate.path) {
+                    let dst = assembled.appending(path: "librashader.dylib")
+                    if !fm.fileExists(atPath: dst.path) { try fm.copyItem(at: candidate, to: dst) }
+                    break
+                }
+            }
 
             // Clear macOS quarantine attribute so the downloaded runtime and bundled kit (dsd/zig/python) run smoothly.
             _ = try? await Shell.run("/usr/bin/xattr", ["-cr", assembled.path], options: Shell.Options(stdout: .discard, stderr: .discard))
@@ -156,6 +164,16 @@ public enum ProfileBuilder {
             try fm.removeItem(at: dstKit)
         }
         try fm.createSymbolicLink(at: dstKit, withDestinationURL: srcKit)
+
+        // librashader.dylib symlink at `<profile>/game/librashader.dylib` enables RetroArch Slang shaders.
+        let srcLibra = releaseDir.appending(path: "librashader.dylib")
+        let dstLibra = gameDir.appending(path: "librashader.dylib")
+        if fm.fileExists(atPath: srcLibra.path) {
+            if fm.fileExists(atPath: dstLibra.path) || isSymlink(dstLibra) {
+                try fm.removeItem(at: dstLibra)
+            }
+            try fm.createSymbolicLink(at: dstLibra, withDestinationURL: srcLibra)
+        }
     }
 
     private static func ensureModFolders(in gameDir: URL, releaseDir: URL) throws {
@@ -170,6 +188,8 @@ public enum ProfileBuilder {
                 try? fm.copyItem(at: srcReadme, to: dstReadme)
             }
         }
+        try fm.createDirectory(at: modsRoot.appending(path: "shaders/glsl", directoryHint: .isDirectory), withIntermediateDirectories: true)
+        try fm.createDirectory(at: modsRoot.appending(path: "shaders/slang", directoryHint: .isDirectory), withIntermediateDirectories: true)
     }
 
     private static func findAppBundle(in root: URL) -> URL? {

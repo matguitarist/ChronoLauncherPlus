@@ -851,12 +851,32 @@
         }
       }
     },
+    "Download RetroArch Shaders": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Télécharger les shaders RetroArch"
+          }
+        }
+      }
+    },
     "Downloading Egg of Time %@": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Téléchargement d’Egg of Time %@"
+          }
+        }
+      }
+    },
+    "Downloading RetroArch shaders…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Téléchargement des shaders RetroArch…"
           }
         }
       }
@@ -977,6 +997,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Egg of Time sur GitHub"
+          }
+        }
+      }
+    },
+    "Egg of Time runs libretro GLSL (.glslp) and Slang (.slangp via librashader) shaders on OpenGL. Raw .metal shaders are not supported.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Egg of Time exécute les shaders libretro GLSL (.glslp) et Slang (.slangp via librashader) sur OpenGL. Les shaders .metal natifs ne sont pas pris en charge."
           }
         }
       }
@@ -1247,6 +1277,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "GitHub"
+          }
+        }
+      }
+    },
+    "GitHub returned HTTP %lld while downloading shaders.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub a renvoyé le code HTTP %lld lors du téléchargement des shaders."
           }
         }
       }
@@ -2261,6 +2301,16 @@
         }
       }
     },
+    "Remove RetroArch Shaders": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer les shaders RetroArch"
+          }
+        }
+      }
+    },
     "Rename": {
       "localizations": {
         "fr": {
@@ -2507,6 +2557,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Configuration de votre profil isolé de Chrono Trigger."
+          }
+        }
+      }
+    },
+    "Shader": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shader"
+          }
+        }
+      }
+    },
+    "Shader file %@ didn't match its checksum.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le fichier shader %@ ne correspondait pas à sa somme de contrôle."
           }
         }
       }
@@ -3081,6 +3151,16 @@
         }
       }
     },
+    "Unable to install shaders: %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible d’installer les shaders : %@"
+          }
+        }
+      }
+    },
     "Unable to keep the saves of %@. Nothing was deleted.": {
       "localizations": {
         "fr": {
@@ -3107,6 +3187,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Impossible de préparer votre ROM : %@"
+          }
+        }
+      }
+    },
+    "Unable to reach GitHub to download shaders.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de joindre GitHub pour télécharger les shaders."
           }
         }
       }

@@ -7,6 +7,8 @@ struct DisplaySettingsView: View {
     @Environment(AppModel.self) private var model
     @State private var settings = GameSettings()
     @State private var loadedProfileID: UUID?
+    @State private var installedShaders: [RetroArchFilter.Installed] = []
+    @State private var hasRetroArchPack = false
 
     var body: some View {
         if let profile = model.currentProfile {
@@ -66,6 +68,48 @@ struct DisplaySettingsView: View {
                     Text("SNES strong").tag(GameSettings.ColorMode.strong)
                 }
             }
+            Section {
+                Picker("Shader", selection: $settings.shader) {
+                    Text("Off").tag("off")
+                    ForEach(installedShaders) { shader in
+                        Text(verbatim: shader.isSlang ? "\(shader.label) (Slang)" : shader.label).tag(shader.key)
+                    }
+                }
+                if let progress = model.shaderDownloadProgress {
+                    ProgressView(value: progress) {
+                        Text("Downloading RetroArch shaders…")
+                    }
+                }
+                if let error = model.shaderError {
+                    Label(error, systemImage: "exclamationmark.triangle.fill")
+                        .symbolRenderingMode(.multicolor)
+                }
+                HStack {
+                    Spacer()
+                    if hasRetroArchPack {
+                        Button("Remove RetroArch Shaders") {
+                            model.removeRetroArchShaders(from: profile)
+                            if !installedShaders.contains(where: { $0.key == settings.shader }) {
+                                settings.shader = "off"
+                            }
+                            refreshShaders(profile)
+                        }
+                        .disabled(model.isPlaying || model.shaderDownloadProgress != nil)
+                    } else {
+                        Button("Download RetroArch Shaders") {
+                            Task {
+                                await model.downloadRetroArchShaders(for: profile)
+                                refreshShaders(profile)
+                            }
+                        }
+                        .disabled(model.isPlaying || model.shaderDownloadProgress != nil)
+                    }
+                }
+            } header: {
+                Text("Shaders")
+            } footer: {
+                Text("Egg of Time runs libretro GLSL (.glslp) and Slang (.slangp via librashader) shaders on OpenGL. Raw .metal shaders are not supported.")
+            }
             Section("Minimap") {
                 Toggle("Show minimap in single-screen mode", isOn: $settings.minimap)
                 Picker("Minimap size", selection: $settings.minimapSize) {
@@ -83,6 +127,7 @@ struct DisplaySettingsView: View {
             }
             .onAppear { load(profile) }
             .onChange(of: profile.uuid) { load(profile) }
+            .onChange(of: model.shadersRevision) { refreshShaders(profile) }
             .onChange(of: settings) { _, newValue in
                 guard loadedProfileID == profile.uuid else { return }
                 try? newValue.save(to: GameSettings.file(in: profile.gameFolder))
@@ -98,7 +143,70 @@ struct DisplaySettingsView: View {
     private func load(_ profile: Profile) {
         loadedProfileID = nil
         settings = GameSettings.load(from: GameSettings.file(in: profile.gameFolder))
+        refreshShaders(profile)
         loadedProfileID = profile.uuid
+    }
+
+    private func refreshShaders(_ profile: Profile) {
+        installedShaders = RetroArchFilter.installedShaders(in: profile.gameFolder)
+        hasRetroArchPack = RetroArchFilter.isInstalled(in: profile.gameFolder)
+    }
+}
+
+extension AppModel {
+    func downloadRetroArchShaders(for profile: Profile) async {
+        guard shaderDownloadProgress == nil else { return }
+        shaderError = nil
+        shaderDownloadProgress = 0
+        let cache = DataFolder.shaders
+        let gameFolder = profile.gameFolder
+        log.post(.info, "Downloading RetroArch GLSL shaders from libretro/glsl-shaders", source: "Shaders")
+        let result = await Task.detached(priority: .userInitiated) { () async -> Result<Int, RetroArchFilter.Failure> in
+            do throws(RetroArchFilter.Failure) {
+                try await RetroArchFilter.download(into: cache) { p in
+                    Task { @MainActor in self.shaderDownloadProgress = p }
+                }
+                do {
+                    let written = try RetroArchFilter.install(from: cache, into: gameFolder)
+                    return .success(written.count)
+                } catch {
+                    throw .failed(error.localizedDescription)
+                }
+            } catch {
+                return .failure(error)
+            }
+        }.value
+        shaderDownloadProgress = nil
+        switch result {
+        case .success(let count):
+            log.post(.info, "Installed RetroArch GLSL shaders (\(count) files updated)", source: "Shaders")
+            shadersRevision += 1
+        case .failure(let failure):
+            log.post(.error, "Shader download failed: \(failure)", source: "Shaders")
+            shaderError = failure.message
+        }
+    }
+
+    func removeRetroArchShaders(from profile: Profile) {
+        RetroArchFilter.uninstall(from: profile.gameFolder)
+        var s = GameSettings.load(from: GameSettings.file(in: profile.gameFolder))
+        if RetroArchFilter.all.contains(where: { $0.shaderKey == s.shader }) {
+            s.shader = "off"
+            try? s.save(to: GameSettings.file(in: profile.gameFolder))
+        }
+        log.post(.info, "Removed RetroArch GLSL shaders from \(profile.name)", source: "Shaders")
+        shadersRevision += 1
+    }
+}
+
+extension RetroArchFilter.Failure {
+    @MainActor var message: String {
+        switch self {
+        case .offline: String(localized: "Unable to reach GitHub to download shaders.")
+        case .github(let status): String(localized: "GitHub returned HTTP \(status) while downloading shaders.")
+        case .damaged(let path): String(localized: "Shader file \(path) didn't match its checksum.")
+        case .failed(let reason): String(localized: "Unable to install shaders: \(reason)")
+        }
     }
 }
 

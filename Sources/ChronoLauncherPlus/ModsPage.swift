@@ -40,6 +40,16 @@ struct ModsPage: View {
                             HStack {
                                 Text(category.title)
                                 Spacer()
+                                if category == .shaders {
+                                    Button("Download RetroArch Shaders") {
+                                        Task {
+                                            await model.downloadRetroArchShaders(for: profile)
+                                            reload(profile)
+                                        }
+                                    }
+                                    .buttonStyle(.borderless)
+                                    .disabled(model.isPlaying || model.shaderDownloadProgress != nil)
+                                }
                                 Button("Add…") { addingTo = category }
                                     .buttonStyle(.borderless)
                                 Button("Open Folder") {

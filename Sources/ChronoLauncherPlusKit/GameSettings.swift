@@ -81,6 +81,8 @@ public struct GameSettings: Equatable, Sendable {
     public var fps: Framerate = .fps60
     public var vsync: Bool = true
     public var filter: GraphicsFilter = .sharp
+    /// `off`, or a relative shader key under `mods/shaders/` (e.g. `glsl/crt/crt-lottes.glslp`).
+    public var shader: String = "off"
     public var color: ColorMode = .light
     public var fillSides: Bool = false
     public var minimap: Bool = false
@@ -133,6 +135,9 @@ public struct GameSettings: Equatable, Sendable {
             case "fps": if let v = Framerate(rawValue: val) { s.fps = v }
             case "vsync": s.vsync = val == "on" || val == "1" || val == "yes"
             case "filter": if let v = GraphicsFilter(rawValue: val) { s.filter = v }
+            case "shader":
+                let rawVal = line[line.index(after: eq)...].trimmingCharacters(in: .whitespaces)
+                s.shader = rawVal.isEmpty ? "off" : rawVal
             case "color": if let v = ColorMode(rawValue: val) { s.color = v }
             case "fillsides": s.fillSides = val == "on" || val == "1" || val == "yes"
             case "minimap": s.minimap = val == "on" || val == "1" || val == "yes"
@@ -168,6 +173,7 @@ public struct GameSettings: Equatable, Sendable {
             "fps = \(fps.rawValue)",
             "vsync = \(vsync ? "on" : "off")",
             "filter = \(filter.rawValue)",
+            "shader = \(shader)",
             "color = \(color.rawValue)",
             "fillsides = \(fillSides ? "on" : "off")",
             "minimap = \(minimap ? "on" : "off")",
