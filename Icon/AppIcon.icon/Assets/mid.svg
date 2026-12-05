@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Chrono Compass bezel ring (centered at 512, 548) -->
+  <path fill="#ffffff" fill-rule="evenodd" d="
+    M 512 252
+    A 296 296 0 1 0 512 844
+    A 296 296 0 1 0 512 252
+    Z
+    M 512 320
+    A 228 228 0 1 1 512 776
+    A 228 228 0 1 1 512 320
+    Z
+  "/>
+  <!-- Top chronometer crown stem (connects cleanly between bezel and crown bail) -->
+  <rect x="478" y="210" width="68" height="58" rx="12" fill="#ffffff"/>
+  <!-- Clean circular pocket-watch crown ring (centered at 512, 162) -->
+  <path fill="#ffffff" fill-rule="evenodd" d="
+    M 512 96
+    A 66 66 0 1 0 512 228
+    A 66 66 0 1 0 512 96
+    Z
+    M 512 130
+    A 32 32 0 1 1 512 194
+    A 32 32 0 1 1 512 130
+    Z
+  "/>
+  <!-- Four bold cardinal compass ticks (N, S, E, W) pointing inward -->
+  <polygon points="512,316 488,376 536,376" fill="#ffffff"/>
+  <polygon points="512,780 488,720 536,720" fill="#ffffff"/>
+  <polygon points="280,548 340,524 340,572" fill="#ffffff"/>
+  <polygon points="744,548 684,524 684,572" fill="#ffffff"/>
+</svg>

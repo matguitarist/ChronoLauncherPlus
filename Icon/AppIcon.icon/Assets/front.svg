@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Bold angled Chrono Compass needle (centered at 512, 548) with crisp central pivot cutout -->
+  <path fill="#ffffff" fill-rule="evenodd" d="
+    M 668 392
+    L 562 598
+    L 356 704
+    L 462 498
+    Z
+    M 512 504
+    A 44 44 0 1 0 512 592
+    A 44 44 0 1 0 512 504
+    Z
+  "/>
+</svg>
