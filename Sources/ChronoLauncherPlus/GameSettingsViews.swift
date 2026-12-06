@@ -126,7 +126,7 @@ struct DisplaySettingsView: View {
             } header: {
                 Text("Shaders")
             } footer: {
-                Text("Egg of Time runs libretro GLSL (.glslp) and Slang (.slangp via librashader) shaders on OpenGL. Raw .metal shaders are not supported.")
+                Text("Egg of Time runs libretro GLSL (.glslp) and Slang (.slangp via librashader) shaders on OpenGL 3.3+. On macOS, SDL3’s OpenGL renderer is capped at OpenGL 2.1, so custom shaders are currently skipped by Egg of Time until upstream adds Metal shader support. Use Graphics filter (LCD, Sharp, Smooth) above in the meantime.")
             }
             Section("Minimap") {
                 Toggle("Show minimap in single-screen mode", isOn: $settings.minimap)

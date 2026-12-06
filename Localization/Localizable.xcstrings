@@ -1031,12 +1031,12 @@
         }
       }
     },
-    "Egg of Time runs libretro GLSL (.glslp) and Slang (.slangp via librashader) shaders on OpenGL. Raw .metal shaders are not supported.": {
+    "Egg of Time runs libretro GLSL (.glslp) and Slang (.slangp via librashader) shaders on OpenGL 3.3+. On macOS, SDL3’s OpenGL renderer is capped at OpenGL 2.1, so custom shaders are currently skipped by Egg of Time until upstream adds Metal shader support. Use Graphics filter (LCD, Sharp, Smooth) above in the meantime.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Egg of Time exécute les shaders libretro GLSL (.glslp) et Slang (.slangp via librashader) sur OpenGL. Les shaders .metal natifs ne sont pas pris en charge."
+            "value": "Egg of Time exécute les shaders libretro GLSL (.glslp) et Slang (.slangp via librashader) sur OpenGL 3.3+. Sur macOS, le moteur OpenGL de SDL3 est limité à OpenGL 2.1 : Egg of Time ignore donc les shaders personnalisés tant que le support Metal n’est pas ajouté. Utilisez Filtre graphique (LCD, Net, Lissé) ci-dessus en attendant."
           }
         }
       }
