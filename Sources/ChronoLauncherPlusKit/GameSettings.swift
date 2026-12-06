@@ -72,6 +72,12 @@ public struct GameSettings: Equatable, Sendable {
         public var id: String { rawValue }
     }
 
+    /// Font sizes accepted by Egg of Time (`fontbig` / `fontsmall`) for custom fonts in `mods/graphics/fonts/`.
+    public static let fontSizes: [String] = [
+        "default", "3", "3.5", "4", "4.5", "5", "5.5", "6", "6.5", "7", "7.5", "8",
+        "8.5", "9", "9.5", "10", "10.5", "11", "11.5", "12", "12.5", "13", "13.5", "14",
+    ]
+
     // Display
     public var windowMode: WindowMode = .borderless
     public var layout: ScreenLayout = .top
@@ -88,6 +94,8 @@ public struct GameSettings: Equatable, Sendable {
     public var minimap: Bool = false
     public var minimapSize: MinimapSize = .medium
     public var minimapBackground: MinimapBackground = .on
+    public var fontBig: String = "default"
+    public var fontSmall: String = "default"
 
     // Gameplay & Audio
     public var language: GameLanguage = .english
@@ -143,6 +151,8 @@ public struct GameSettings: Equatable, Sendable {
             case "minimap": s.minimap = val == "on" || val == "1" || val == "yes"
             case "minimapsize": if let v = MinimapSize(rawValue: val) { s.minimapSize = v }
             case "minimapbg": if let v = MinimapBackground(rawValue: val) { s.minimapBackground = v }
+            case "fontbig": if fontSizes.contains(val) { s.fontBig = val }
+            case "fontsmall": if fontSizes.contains(val) { s.fontSmall = val }
             case "language": if let v = GameLanguage(rawValue: val) { s.language = v }
             case "skiplogos": s.skipLogos = val == "on" || val == "1" || val == "yes"
             case "skipintro": s.skipIntro = val == "on" || val == "1" || val == "yes"
@@ -179,6 +189,8 @@ public struct GameSettings: Equatable, Sendable {
             "minimap = \(minimap ? "on" : "off")",
             "minimapsize = \(minimapSize.rawValue)",
             "minimapbg = \(minimapBackground.rawValue)",
+            "fontbig = \(fontBig)",
+            "fontsmall = \(fontSmall)",
             "language = \(language.rawValue)",
             "skiplogos = \(skipLogos ? "on" : "off")",
             "skipintro = \(skipIntro ? "on" : "off")",

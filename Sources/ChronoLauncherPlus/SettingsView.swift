@@ -86,6 +86,13 @@ struct GeneralSettings: View {
             }
         }
         ROMSettingsSection()
+        Section {
+            Toggle("Back up saves automatically before playing", isOn: $model.autoBackupBeforePlay)
+        } header: {
+            Text("Saves")
+        } footer: {
+            Text("Saves are always backed up automatically before updating Egg of Time.")
+        }
         GameArtSection()
         AchievementsSettingsSection()
         DataFolderSection()

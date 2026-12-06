@@ -125,6 +125,14 @@ extension AppModel {
         defer { startingGame = false }
         playFailure = nil
         lastGameFailure = nil
+        if autoBackupBeforePlay, ProfileFiles.hasSaves(game: profile.gameFolder) {
+            let saves = profile.savesFolder
+            let backups = DataFolder.backups(for: profile.uuid)
+            let name = profile.name
+            if let zip = try? await SaveBackup.backup(saves: saves, into: backups, profileName: name, label: "before play") {
+                log.post(.info, "Backed up saves before play: \(zip.lastPathComponent)", source: "Saves")
+            }
+        }
         let ra: (username: String, token: String)? = achievements.store.account.map { ($0.username, $0.token) }
         log.post(.info, "Starting \(profile.name) (Egg of Time \(profile.gameVersion))", source: "Play")
         do {
@@ -173,6 +181,7 @@ extension AppModel {
             source: "Play"
         )
         self.game = nil
+        localAchievementsRevision += 1
     }
 }
 

@@ -139,6 +139,12 @@ final class AppModel {
     var checksForUpdates = Updater.shared.automaticallyChecks {
         didSet { Updater.shared.automaticallyChecks = checksForUpdates }
     }
+    var autoBackupBeforePlay = Store.isOverridden ? false : UserDefaults.standard.bool(forKey: "autoBackupBeforePlay") {
+        didSet {
+            if !Store.isOverridden { UserDefaults.standard.set(autoBackupBeforePlay, forKey: "autoBackupBeforePlay") }
+        }
+    }
+    var localAchievementsRevision = 0
 
     let container: ModelContainer
     var context: ModelContext { container.mainContext }

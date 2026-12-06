@@ -89,6 +89,8 @@ enum SeedAchievements {
 
 struct AchievementsRow: View {
     @Environment(AppModel.self) private var model
+    @State private var localProgress = LocalAchievements.Progress()
+    @State private var showLocal = false
 
     var body: some View {
         let achievements = model.achievements
@@ -113,11 +115,102 @@ struct AchievementsRow: View {
                 Label(String(localized: "Achievements unavailable"), systemImage: "trophy")
                     .foregroundStyle(.secondary)
                     .help(AchievementsSignInSection<AchievementsPasswordNote>.message(for: failure))
+            } else if achievements.store.account == nil, model.currentProfile != nil {
+                Button {
+                    showLocal = true
+                } label: {
+                    Label(
+                        String(localized: "\(localProgress.unlockedCount) of \(localProgress.totalCount) Egg of Time achievements · \(localProgress.unlockedPoints) of \(localProgress.totalPoints) points"),
+                        systemImage: localProgress.unlockedCount > 0 ? "trophy.fill" : "trophy"
+                    )
+                }
+                .buttonStyle(.borderless)
+                .help("Show Egg of Time's 31 local achievements for this profile")
             }
         }
         .font(.callout)
         .task(id: "\(model.rom?.regionRaw ?? "")-\(achievements.store.username ?? "")") {
             await achievements.refresh(region: model.rom?.region ?? .usa)
+        }
+        .task(id: "\(model.currentProfile?.uuid.uuidString ?? "")-\(model.localAchievementsRevision)") {
+            if let profile = model.currentProfile {
+                localProgress = LocalAchievements.load(in: profile.gameFolder)
+            }
+        }
+        .sheet(isPresented: $showLocal) {
+            LocalAchievementsSheet(progress: localProgress, profileName: model.currentProfile?.name ?? Game.name)
+        }
+    }
+}
+
+struct LocalAchievementsSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    let progress: LocalAchievements.Progress
+    let profileName: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: Space.xs) {
+                Text("Egg of Time Achievements — \(profileName)").font(.title2.bold())
+                Text("\(progress.unlockedCount) of \(progress.totalCount) unlocked · \(progress.unlockedPoints) of \(progress.totalPoints) points")
+                    .foregroundStyle(.secondary)
+            }
+            .padding(Space.lg)
+            Divider()
+            List {
+                ForEach(LocalAchievements.Category.allCases) { category in
+                    Section(category.title) {
+                        ForEach(LocalAchievements.all.filter { $0.category == category }) { entry in
+                            let date = progress.unlockedDate(for: entry)
+                            HStack(spacing: Space.md) {
+                                Image(systemName: date != nil ? "trophy.fill" : "lock.fill")
+                                    .foregroundStyle(date != nil ? Palette.accentText : .secondary)
+                                    .frame(width: 24)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(entry.title).font(.headline)
+                                    Text(entry.description)
+                                        .font(.callout)
+                                        .foregroundStyle(.secondary)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                    if let date {
+                                        Text(date.formatted(date: .abbreviated, time: .shortened))
+                                            .font(.caption)
+                                            .foregroundStyle(.tertiary)
+                                    }
+                                }
+                                Spacer(minLength: Space.md)
+                                Text("\(entry.points) pts")
+                                    .font(.callout.monospacedDigit())
+                                    .foregroundStyle(.secondary)
+                            }
+                            .padding(.vertical, Space.xs)
+                            .opacity(date != nil ? 1 : 0.65)
+                        }
+                    }
+                }
+            }
+            .listStyle(.inset)
+            Divider()
+            HStack {
+                Text("Tracked locally in local_achievements.ini while signed out of RetroAchievements.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Spacer(minLength: Space.lg)
+                Button("Done") { dismiss() }
+                    .keyboardShortcut(.defaultAction)
+            }
+            .padding(Space.lg)
+        }
+        .frame(width: 540, height: 560)
+    }
+}
+
+extension LocalAchievements.Category {
+    var title: String {
+        switch self {
+        case .story: String(localized: "Story")
+        case .sideQuest: String(localized: "Side Quests")
+        case .ending: String(localized: "Endings")
         }
     }
 }

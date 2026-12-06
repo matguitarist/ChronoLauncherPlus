@@ -75,6 +75,14 @@ extension AppModel {
 
             if let targetID, let existing = profiles.first(where: { $0.uuid == targetID }) {
                 let folder = existing.folder
+                let saves = existing.savesFolder
+                let backups = DataFolder.backups(for: existing.uuid)
+                let profileName = existing.name
+                if ProfileFiles.hasSaves(game: existing.gameFolder) {
+                    if let zip = try? await SaveBackup.backup(saves: saves, into: backups, profileName: profileName, label: "before update") {
+                        log.post(.info, "Backed up saves before update: \(zip.lastPathComponent)", source: "Saves")
+                    }
+                }
                 try await Task.detached(priority: .userInitiated) {
                     try ProfileBuilder.updateProfile(at: folder, releaseDir: releaseDir)
                 }.value

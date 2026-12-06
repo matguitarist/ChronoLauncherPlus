@@ -168,4 +168,29 @@ struct ChronoLauncherPlusKitTests {
         #expect(found.first?.label == "CRT-Lottes")
         #expect(found.last?.isSlang == true)
     }
+
+    @Test("LocalAchievements parses local_achievements.ini and ignores unknown ids")
+    func localAchievementsParsing() {
+        let ini = """
+        story_yakra = 1765000000
+        ending01 = 1765003600
+        unknown_id = 1765009999
+        """
+        let progress = LocalAchievements.parse(ini)
+        #expect(progress.totalCount == 31)
+        #expect(progress.unlockedCount == 2)
+        #expect(progress.unlockedPoints == 15)
+        #expect(progress.unlocked["story_yakra"] == Date(timeIntervalSince1970: 1_765_000_000))
+        #expect(progress.unlocked["unknown_id"] == nil)
+    }
+
+    @Test("GameSettings preserves fontbig and fontsmall")
+    func fontSizeRoundTrip() {
+        var s = GameSettings()
+        s.fontBig = "10.5"
+        s.fontSmall = "7"
+        let reparsed = GameSettings.parse(s.serialize())
+        #expect(reparsed.fontBig == "10.5")
+        #expect(reparsed.fontSmall == "7")
+    }
 }

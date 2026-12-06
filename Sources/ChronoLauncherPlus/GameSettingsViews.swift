@@ -143,6 +143,30 @@ struct DisplaySettingsView: View {
                 }
                 .disabled(!settings.minimap)
             }
+            Section {
+                Picker("Big font size", selection: $settings.fontBig) {
+                    ForEach(GameSettings.fontSizes, id: \.self) { size in
+                        Text(size == "default" ? String(localized: "Default") : "\(size) px").tag(size)
+                    }
+                }
+                Picker("Small font size", selection: $settings.fontSmall) {
+                    ForEach(GameSettings.fontSizes, id: \.self) { size in
+                        Text(size == "default" ? String(localized: "Default") : "\(size) px").tag(size)
+                    }
+                }
+                HStack {
+                    Spacer()
+                    Button("Open Fonts Folder") {
+                        let fonts = profile.gameFolder.appending(path: "mods/graphics/fonts", directoryHint: .isDirectory)
+                        try? FileManager.default.createDirectory(at: fonts, withIntermediateDirectories: true)
+                        NSWorkspace.shared.open(fonts)
+                    }
+                }
+            } header: {
+                Text("Font Mods")
+            } footer: {
+                Text("Applies to custom .ttf or .otf font files placed in mods/graphics/fonts.")
+            }
             .onAppear { load(profile) }
             .onChange(of: profile.uuid) { load(profile) }
             .onChange(of: model.shadersRevision) { refreshShaders(profile) }

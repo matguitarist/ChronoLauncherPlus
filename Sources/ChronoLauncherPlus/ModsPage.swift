@@ -179,6 +179,14 @@ struct ModsPage: View {
             HStack {
                 Text(category.title)
                 Spacer()
+                if category == .graphics {
+                    Button("Fonts Folder") {
+                        let fonts = profile.gameFolder.appending(path: "mods/graphics/fonts", directoryHint: .isDirectory)
+                        try? FileManager.default.createDirectory(at: fonts, withIntermediateDirectories: true)
+                        NSWorkspace.shared.open(fonts)
+                    }
+                    .buttonStyle(.borderless)
+                }
                 Button("Add…") { addingTo = category }
                     .buttonStyle(.borderless)
                 Button("Open Folder") {

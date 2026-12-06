@@ -41,12 +41,32 @@
         }
       }
     },
+    "%@ px": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ px"
+          }
+        }
+      }
+    },
     "%@×": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "%@×"
+          }
+        }
+      }
+    },
+    "%lld of %lld Egg of Time achievements · %lld of %lld points": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld sur %lld succès Egg of Time · %lld sur %lld points"
           }
         }
       }
@@ -331,6 +351,16 @@
         }
       }
     },
+    "Applies to custom .ttf or .otf font files placed in mods/graphics/fonts.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "S’applique aux fichiers de police .ttf ou .otf placés dans mods/graphics/fonts."
+          }
+        }
+      }
+    },
     "Aspect ratio": {
       "localizations": {
         "fr": {
@@ -401,6 +431,16 @@
         }
       }
     },
+    "Back up saves automatically before playing": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sauvegarder automatiquement les parties avant de jouer"
+          }
+        }
+      }
+    },
     "Backups": {
       "localizations": {
         "fr": {
@@ -417,6 +457,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Grande"
+          }
+        }
+      }
+    },
+    "Big font size": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grande taille de police"
           }
         }
       }
@@ -801,6 +851,16 @@
         }
       }
     },
+    "Default": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Par défaut"
+          }
+        }
+      }
+    },
     "Delete %@?": {
       "localizations": {
         "fr": {
@@ -981,6 +1041,16 @@
         }
       }
     },
+    "Egg of Time Achievements — %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Succès Egg of Time — %@"
+          }
+        }
+      }
+    },
     "Egg of Time Releases": {
       "localizations": {
         "fr": {
@@ -1057,6 +1127,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Activer les mods"
+          }
+        }
+      }
+    },
+    "Endings": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fins"
           }
         }
       }
@@ -1187,6 +1267,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dossier"
+          }
+        }
+      }
+    },
+    "Font Mods": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mods de police"
+          }
+        }
+      }
+    },
+    "Fonts Folder": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dossier des polices"
           }
         }
       }
@@ -2121,6 +2221,16 @@
         }
       }
     },
+    "Open Fonts Folder": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir le dossier des polices"
+          }
+        }
+      }
+    },
     "Open the game's manual from your media folder": {
       "localizations": {
         "fr": {
@@ -2551,6 +2661,26 @@
         }
       }
     },
+    "Saves": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sauvegardes"
+          }
+        }
+      }
+    },
+    "Saves are always backed up automatically before updating Egg of Time.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les sauvegardes sont toujours copiées automatiquement avant de mettre à jour Egg of Time."
+          }
+        }
+      }
+    },
     "Saves — %@": {
       "localizations": {
         "fr": {
@@ -2651,6 +2781,16 @@
         }
       }
     },
+    "Show Egg of Time's 31 local achievements for this profile": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher les 31 succès locaux d’Egg of Time pour ce profil"
+          }
+        }
+      }
+    },
     "Show Log": {
       "localizations": {
         "fr": {
@@ -2707,6 +2847,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Afficher le fichier journal dans le Finder"
+          }
+        }
+      }
+    },
+    "Side Quests": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quêtes secondaires"
           }
         }
       }
@@ -2777,6 +2927,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Petite"
+          }
+        }
+      }
+    },
+    "Small font size": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Petite taille de police"
           }
         }
       }
@@ -2867,6 +3027,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Arrêter le jeu ?"
+          }
+        }
+      }
+    },
+    "Story": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Histoire"
           }
         }
       }
@@ -3117,6 +3287,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ce n’est pas une ROM Nintendo DS. Choisissez un fichier .nds, .zip ou .7z."
+          }
+        }
+      }
+    },
+    "Tracked locally in local_achievements.ini while signed out of RetroAchievements.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suivis localement dans local_achievements.ini lorsque vous n’êtes pas connecté à RetroAchievements."
           }
         }
       }
