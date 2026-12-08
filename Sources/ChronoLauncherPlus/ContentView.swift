@@ -273,7 +273,7 @@ struct ProfileSummary: View {
             Text("Progress since your last save is lost.")
         }
         .sheet(item: $model.logSheet) { item in
-            LogSheet(item: item)
+            GameLogSheet(log: item.log, profileName: item.profileName, parser: GameReport.parser)
         }
         .sheet(isPresented: Bindable(model.achievements).shown) {
             AchievementsSheet()
