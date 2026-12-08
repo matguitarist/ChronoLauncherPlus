@@ -78,8 +78,8 @@ extension AppModel {
                 let saves = existing.savesFolder
                 let backups = DataFolder.backups(for: existing.uuid)
                 let profileName = existing.name
-                if ProfileFiles.hasSaves(game: existing.gameFolder) {
-                    if let zip = try? await SaveBackup.backup(saves: saves, into: backups, profileName: profileName, label: "before update") {
+                if ProfileFiles(.chronoTrigger).hasSaves(game: existing.gameFolder) {
+                    if let zip = try? await SaveBackup(.chronoTrigger).backup(saves: saves, into: backups, profileName: profileName, label: "before update") {
                         log.post(.info, "Backed up saves before update: \(zip.lastPathComponent)", source: "Saves")
                     }
                 }

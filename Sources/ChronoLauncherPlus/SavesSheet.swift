@@ -19,7 +19,7 @@ extension AppModel {
         let name = profile.name
         let result = await Task.detached(priority: .userInitiated) { () async -> Result<URL, SaveBackup.Failure> in
             do throws(SaveBackup.Failure) {
-                return .success(try await SaveBackup.backup(saves: saves, into: folder, profileName: name, label: label))
+                return .success(try await SaveBackup(.chronoTrigger).backup(saves: saves, into: folder, profileName: name, label: label))
             } catch {
                 return .failure(error)
             }
@@ -157,17 +157,17 @@ struct SavesSheet: View {
     }
 
     private func reload() {
-        backups = SaveBackup.list(in: DataFolder.backups(for: profile.uuid))
+        backups = SaveBackup(.chronoTrigger).list(in: DataFolder.backups(for: profile.uuid))
         discovered = Store.isOverridden ? [] : SaveImport.discover()
     }
 
     private func restore(_ item: SaveBackup.Backup) async {
-        if ProfileFiles.hasSaves(game: profile.gameFolder) {
+        if ProfileFiles(.chronoTrigger).hasSaves(game: profile.gameFolder) {
             await model.backupSaves(for: profile, label: "before restore")
         }
         let saves = profile.savesFolder
         let result = await Task.detached(priority: .userInitiated) { () async -> Result<Void, SaveBackup.Failure> in
-            do throws(SaveBackup.Failure) { try await SaveBackup.restore(item.url, into: saves); return .success(()) } catch { return .failure(error) }
+            do throws(SaveBackup.Failure) { try await SaveBackup(.chronoTrigger).restore(item.url, into: saves); return .success(()) } catch { return .failure(error) }
         }.value
         switch result {
         case .success:
@@ -180,7 +180,7 @@ struct SavesSheet: View {
     }
 
     private func importSave(_ url: URL) async {
-        if ProfileFiles.hasSaves(game: profile.gameFolder) {
+        if ProfileFiles(.chronoTrigger).hasSaves(game: profile.gameFolder) {
             await model.backupSaves(for: profile, label: "before import")
         }
         let gameFolder = profile.gameFolder

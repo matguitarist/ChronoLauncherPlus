@@ -125,11 +125,11 @@ extension AppModel {
         defer { startingGame = false }
         playFailure = nil
         lastGameFailure = nil
-        if autoBackupBeforePlay, ProfileFiles.hasSaves(game: profile.gameFolder) {
+        if autoBackupBeforePlay, ProfileFiles(.chronoTrigger).hasSaves(game: profile.gameFolder) {
             let saves = profile.savesFolder
             let backups = DataFolder.backups(for: profile.uuid)
             let name = profile.name
-            if let zip = try? await SaveBackup.backup(saves: saves, into: backups, profileName: name, label: "before play") {
+            if let zip = try? await SaveBackup(.chronoTrigger).backup(saves: saves, into: backups, profileName: name, label: "before play") {
                 log.post(.info, "Backed up saves before play: \(zip.lastPathComponent)", source: "Saves")
             }
         }

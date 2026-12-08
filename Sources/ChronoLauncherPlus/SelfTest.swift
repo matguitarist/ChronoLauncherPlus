@@ -36,15 +36,15 @@ extension SelfTest {
             check("controls.ini round-trip", reloadedControls == controls)
 
             // Save backup & restore round-trip.
-            let savesDir = SaveBackup.savesFolder(game: tmpDir)
+            let savesDir = SaveLayout.chronoTrigger.saves(game: tmpDir)
             try? FileManager.default.createDirectory(at: savesDir, withIntermediateDirectories: true)
             let sampleSave = Data(repeating: 0x42, count: SaveImport.size)
             try? sampleSave.write(to: savesDir.appending(path: Game.saveFileName))
             let backupDir = DataFolder.url.appending(path: "SelfTestBackups", directoryHint: .isDirectory)
-            if let zip = try? await SaveBackup.backup(saves: savesDir, into: backupDir, profileName: "SelfTest") {
+            if let zip = try? await SaveBackup(.chronoTrigger).backup(saves: savesDir, into: backupDir, profileName: "SelfTest") {
                 check("save backup created", FileManager.default.fileExists(atPath: zip.path))
                 try? FileManager.default.removeItem(at: savesDir.appending(path: Game.saveFileName))
-                try? await SaveBackup.restore(zip, into: savesDir)
+                try? await SaveBackup(.chronoTrigger).restore(zip, into: savesDir)
                 let restored = try? Data(contentsOf: savesDir.appending(path: Game.saveFileName))
                 check("save backup restored", restored == sampleSave)
             } else {
