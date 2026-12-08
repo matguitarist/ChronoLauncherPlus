@@ -1,3 +1,4 @@
+import AppShellUpdates
 import ChronoLauncherPlusKit
 import FileKit
 import Foundation

@@ -1,4 +1,5 @@
 import AppKit
+import AppShellUpdates
 import AppTestKit
 import ChronoLauncherPlusKit
 import DownloadKit
@@ -81,7 +82,7 @@ struct ChronoLauncherPlusApp: App {
             StandardCommands(
                 app: "Chrono Launcher Plus",
                 repository: "matguitarist/ChronoLauncherPlus",
-                updates: AppUpdates(isAvailable: Updater.shared.isAvailable) { Updater.shared.checkForUpdates() },
+                updates: AppUpdates(isAvailable: AppUpdater.shared.isAvailable) { AppUpdater.shared.checkForUpdates() },
                 about: { AboutCredits.show(version: model.newestVersion) },
                 log: .page { model.sidebar = .log },
                 logShortcut: KeyboardShortcut("l", modifiers: [.command, .option])
@@ -105,7 +106,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.regular)
         NSApp.activate()
-        _ = Updater.shared
+        _ = AppUpdater.shared
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
@@ -136,8 +137,8 @@ final class AppModel {
     var language = AppLanguage.current {
         didSet { language.apply() }
     }
-    var checksForUpdates = Updater.shared.automaticallyChecks {
-        didSet { Updater.shared.automaticallyChecks = checksForUpdates }
+    var checksForUpdates = AppUpdater.shared.automaticallyChecks {
+        didSet { AppUpdater.shared.automaticallyChecks = checksForUpdates }
     }
     var autoBackupBeforePlay = Store.isOverridden ? false : UserDefaults.standard.bool(forKey: "autoBackupBeforePlay") {
         didSet {
