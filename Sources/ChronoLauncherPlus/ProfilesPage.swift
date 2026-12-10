@@ -59,10 +59,10 @@ extension AppModel {
         profileMessage = nil
         let name = profile.name
         if keepSaves, ProfileFiles(.chronoTrigger).hasSaves(game: profile.gameFolder) {
-            let kept = DataFolder.keptSaves.appending(path: ProfileName.dated(name, date: .now), directoryHint: .isDirectory)
+            // keepSaves picks a free name ("… 2" when this minute's folder exists) and returns the folder it made.
+            let wanted = DataFolder.keptSaves.appending(path: ProfileName.dated(name, date: .now), directoryHint: .isDirectory)
             do {
-                try? fm.removeItem(at: kept)
-                try ProfileFiles(.chronoTrigger).keepSaves(game: profile.gameFolder, in: kept)
+                let kept = try ProfileFiles(.chronoTrigger).keepSaves(game: profile.gameFolder, in: wanted)
                 let backups = DataFolder.backups(for: profile.uuid)
                 if fm.fileExists(atPath: backups.path) { try? fm.moveItem(at: backups, to: kept.appending(path: "Backups", directoryHint: .isDirectory)) }
                 profileMessage = .kept(name: name, folder: kept)
