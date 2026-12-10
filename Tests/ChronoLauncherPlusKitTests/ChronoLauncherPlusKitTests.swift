@@ -215,3 +215,42 @@ struct ChronoLauncherPlusKitTests {
         #expect(reparsed.fontSmall == "7")
     }
 }
+
+@Test("Adding a mod again that fails to copy keeps the mod that was there")
+func aFailedModCopyKeepsTheOldMod() throws {
+    let fm = FileManager.default
+    let dir = fm.temporaryDirectory.appending(path: "chrono-mod-\(UUID().uuidString)", directoryHint: .isDirectory)
+    let source = dir.appending(path: "Incoming/Translation", directoryHint: .isDirectory)
+    let unreadable = source.appending(path: "zz-unreadable")
+    defer {
+        try? fm.setAttributes([.posixPermissions: 0o644], ofItemAtPath: unreadable.path)
+        try? fm.removeItem(at: dir)
+    }
+    let game = dir.appending(path: "Profiles/one/game", directoryHint: .isDirectory)
+    let old = ModFiles.folder(for: .translation, in: game).appending(path: "Translation", directoryHint: .isDirectory)
+    try fm.createDirectory(at: old, withIntermediateDirectories: true)
+    try Data("mine".utf8).write(to: old.appending(path: "text.ini"))
+    try fm.createDirectory(at: source, withIntermediateDirectories: true)
+    try Data("a".utf8).write(to: source.appending(path: "a.txt"))
+    try Data("z".utf8).write(to: unreadable)
+    try fm.setAttributes([.posixPermissions: 0o000], ofItemAtPath: unreadable.path)
+    #expect(throws: (any Error).self) { try ModFiles.add(source, to: .translation, in: game) }
+    #expect((try? String(contentsOf: old.appending(path: "text.ini"), encoding: .utf8)) == "mine")
+    #expect(try fm.contentsOfDirectory(atPath: ModFiles.folder(for: .translation, in: game).path) == ["Translation"])
+}
+
+@Test("Adding a mod again replaces it and leaves nothing beside it")
+func addingAModAgainReplacesIt() throws {
+    let fm = FileManager.default
+    let dir = fm.temporaryDirectory.appending(path: "chrono-mod-\(UUID().uuidString)", directoryHint: .isDirectory)
+    defer { try? fm.removeItem(at: dir) }
+    let game = dir.appending(path: "Profiles/one/game", directoryHint: .isDirectory)
+    let source = dir.appending(path: "Incoming/music.pcm")
+    try fm.createDirectory(at: source.deletingLastPathComponent(), withIntermediateDirectories: true)
+    try Data("v1".utf8).write(to: source)
+    let dst = try ModFiles.add(source, to: .music, in: game)
+    try Data("v2".utf8).write(to: source)
+    #expect(try ModFiles.add(source, to: .music, in: game) == dst)
+    #expect((try? String(contentsOf: dst, encoding: .utf8)) == "v2")
+    #expect(try fm.contentsOfDirectory(atPath: ModFiles.folder(for: .music, in: game).path) == ["music.pcm"])
+}
