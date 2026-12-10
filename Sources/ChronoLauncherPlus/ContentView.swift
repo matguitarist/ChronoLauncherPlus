@@ -275,9 +275,7 @@ struct ProfileSummary: View {
         .sheet(item: $model.logSheet) { item in
             GameLogSheet(log: item.log, profileName: item.profileName)
         }
-        .sheet(isPresented: Bindable(model.achievements).shown) {
-            AchievementsSheet()
-        }
+        .achievementsSheet(model.achievements, appearance: Achievements.appearance) { _ in Achievements.words }
         .sheet(isPresented: $model.showReleaseNotes) {
             if let latest = model.latestRelease {
                 GameReleaseNotesSheet(notes: latest.notes(since: profile.gameVersion))

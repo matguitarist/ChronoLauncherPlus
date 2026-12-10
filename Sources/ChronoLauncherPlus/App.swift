@@ -116,7 +116,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 final class AppModel {
     var sidebar: SidebarItem? = .play
     var gameArt: GameArt = GameArt()
-    let achievements = AchievementsModel()
+    let achievements = Achievements.makeLibrary()
     var showsArt = Store.isOverridden || UserDefaults.standard.object(forKey: AppModel.showsArtKey) as? Bool ?? true {
         didSet {
             if !Store.isOverridden { UserDefaults.standard.set(showsArt, forKey: AppModel.showsArtKey) }
@@ -205,6 +205,8 @@ final class AppModel {
         self.container = container
         logViewer = LogViewerModel(store: Store.log)
         if rom != nil { welcome = .ready }
+        // A token RetroAchievements no longer accepts (a changed password) signs out at launch.
+        if !Store.isOverridden { Task { [achievements] in await achievements.store.checkSignIn() } }
     }
 
     var rom: RomSource? {
