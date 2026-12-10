@@ -273,7 +273,7 @@ struct ProfileSummary: View {
             Text("Progress since your last save is lost.")
         }
         .sheet(item: $model.logSheet) { item in
-            GameLogSheet(log: item.log, profileName: item.profileName, parser: GameReport.parser)
+            GameLogSheet(log: item.log, profileName: item.profileName)
         }
         .sheet(isPresented: Bindable(model.achievements).shown) {
             AchievementsSheet()
@@ -343,7 +343,7 @@ struct FailureBanner: View {
             HStack(spacing: Space.md) {
                 Button("Show Log") { model.showGameLog() }
                     .help("Read what Egg of Time wrote before it stopped")
-                Button("Report a Problem") { model.reportProblem() }
+                Button("Report a Problem") { Task { await model.reportProblem() } }
                     .help("Save the log and settings to a zip on your Desktop, without your ROM")
             }
             .padding(.leading, Space.xxl)

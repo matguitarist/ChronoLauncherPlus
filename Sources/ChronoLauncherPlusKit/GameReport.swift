@@ -1,6 +1,5 @@
 import Foundation
-import LogKit
-import ProcessKit
+import LauncherKit
 
 /// Crash detection, problem report zip creation (never including ROMs or tokens), and log parsing for Egg of Time.
 public enum GameReport {
@@ -34,71 +33,11 @@ public enum GameReport {
         return false
     }
 
-    public enum Failure: Error, Equatable, Sendable {
-        case nothingToReport
-        case zipFailed
+    /// Zips the files (never a ROM, a save, generated code or the RetroAchievements token) with about.txt into
+    /// "<port> report <date>.zip" in `folder`, through LauncherKit's ProblemReport.
+    public static func makeZip(files: [URL], about: String, in folder: URL, port: String = Game.port, date: Date = .now) async throws(ProblemReport.Failure) -> URL {
+        try await report.makeZip(files: files.filter { !isSensitive($0) }, about: about, in: folder, game: port, date: date)
     }
 
-    public static func makeZip(files: [URL], about: String, in folder: URL, port: String = Game.port, date: Date = .now) throws(Failure) -> URL {
-        let fm = FileManager.default
-        guard !files.isEmpty else { throw .nothingToReport }
-        let stamp = date.formatted(.iso8601.year().month().day().time(includingFractionalSeconds: false)).replacingOccurrences(of: ":", with: "-")
-        var zip = folder.appending(path: "\(port) report \(stamp).zip")
-        var n = 2
-        while fm.fileExists(atPath: zip.path) {
-            zip = folder.appending(path: "\(port) report \(stamp) \(n).zip")
-            n += 1
-        }
-        let staging = fm.temporaryDirectory.appending(path: "Chrono-report-\(UUID())", directoryHint: .isDirectory)
-        defer { try? fm.removeItem(at: staging) }
-        do {
-            try fm.createDirectory(at: staging, withIntermediateDirectories: true)
-            try Data(about.utf8).write(to: staging.appending(path: "about.txt"))
-        } catch { throw .zipFailed }
-        let output: Shell.Output
-        do {
-            output = try Shell.runSync(
-                "/usr/bin/zip",
-                ["-q", "-j", zip.path, staging.appending(path: "about.txt").path] + files.map(\.path),
-                options: Shell.Options(stdout: .discard, stderr: .discard)
-            )
-        } catch { throw .zipFailed }
-        guard output.succeeded else {
-            try? fm.removeItem(at: zip)
-            throw .zipFailed
-        }
-        return zip
-    }
-
-    public static let parser = GameLogParser()
-
-    public static func parseLine(_ line: Substring) -> ParsedLine? {
-        let text = line.trimmingCharacters(in: .whitespaces)
-        guard !text.isEmpty else { return nil }
-        var source = ""
-        var message = Substring(text)
-        if text.first == "[", let close = text.firstIndex(of: "]") {
-            source = String(text[text.index(after: text.startIndex)..<close])
-            message = text[text.index(after: close)...].drop { $0 == " " }
-        }
-        return ParsedLine(time: nil, level: level(of: message), source: source, message: String(message))
-    }
-
-    static func level(of message: Substring) -> LogLevel {
-        let lower = message.lowercased()
-        if ["error", "failed", "fatal", "crash", "cannot ", "can't "].contains(where: lower.contains) { return .error }
-        if ["warning", "warn:"].contains(where: lower.contains) { return .warning }
-        return .info
-    }
-}
-
-public struct GameLogParser: LogParser {
-    public func parse(_ text: String) -> LogDocument {
-        var entries: [LogEntry] = []
-        LogLines.forEach(in: text) { line in
-            guard let parsed = GameReport.parseLine(line) else { return }
-            entries.append(LogEntry(id: entries.count, time: "00:00:00", level: parsed.level, source: parsed.source, message: parsed.message))
-        }
-        return LogDocument(entries: entries)
-    }
+    static let report = ProblemReport(excluded: ProblemReport.standardExcluded.union(["dylib", "c", "sav", "state"]))
 }

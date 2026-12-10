@@ -134,6 +134,27 @@ struct ChronoLauncherPlusKitTests {
         #expect(files.map(\.lastPathComponent) == ["eggoftime.log"])
     }
 
+    @Test("A problem report zips two logs of the same name and never the token or a save")
+    func reportZip() async throws {
+        let fm = FileManager.default
+        let dir = fm.temporaryDirectory.appending(path: "ChronoReportZip-\(UUID().uuidString)", directoryHint: .isDirectory)
+        defer { try? fm.removeItem(at: dir) }
+        try fm.createDirectory(at: dir.appending(path: "game"), withIntermediateDirectories: true)
+        let first = dir.appending(path: "build.log"), second = dir.appending(path: "game/build.log")
+        let token = dir.appending(path: "retroachievements.ini"), save = dir.appending(path: "CT.sav")
+        for url in [first, second, token, save] { try Data("x".utf8).write(to: url) }
+        let zip = try await GameReport.makeZip(files: [first, second, token, save], about: "about", in: dir)
+        let listing = Process()
+        listing.executableURL = URL(fileURLWithPath: "/usr/bin/zipinfo")
+        listing.arguments = ["-1", zip.path]
+        let pipe = Pipe()
+        listing.standardOutput = pipe
+        try listing.run()
+        listing.waitUntilExit()
+        let names = String(decoding: pipe.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self).split(separator: "\n").map(String.init)
+        #expect(Set(names) == ["about.txt", "build.log", "build 2.log"])
+    }
+
     @Test("ReleaseNotes splits headings, paragraphs, and bullets")
     func releaseNotesParsing() {
         let md = """
