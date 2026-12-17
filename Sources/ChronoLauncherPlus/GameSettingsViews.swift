@@ -1,6 +1,7 @@
 import AppKit
 import ChronoLauncherPlusKit
-import GameController
+import ControllerKit
+import ControllerKitUI
 import SwiftUI
 
 struct DisplaySettingsView: View {
@@ -331,70 +332,94 @@ struct ControlsSettingsView: View {
     @State private var config = ControlsConfig()
     @State private var loadedProfileID: UUID?
     @State private var recording: ControlsConfig.Action?
+    /// The action waiting for a press on a controller.
+    @State private var padListening: ControlsConfig.Action?
     @State private var monitor: Any?
-    @State private var controllers: [String] = []
+    @State private var controllerPads = PerController(shared: ControlsConfig().pads)
+
+    private var controllers: ControllerMonitor { model.controllers }
+    /// The buttons of the controller in use: each model keeps its own.
+    private var pads: ControlsConfig.Pads {
+        get { controllerPads[controllers.current] }
+        nonmutating set { controllerPads[controllers.current] = newValue }
+    }
 
     var body: some View {
         if let profile = model.currentProfile {
-            Section("Controller") {
-                LabeledContent("Connected") {
-                    Text(controllers.isEmpty ? String(localized: "No controller connected") : controllers.joined(separator: ", "))
-                        .foregroundStyle(.secondary)
-                }
-                Picker("Button prompts", selection: $config.icons) {
+            Section {
+                ConnectedControllersList(controllers, accent: Palette.accent)
+                Picker("Buttons shown in the game", selection: $config.icons) {
                     Text("Automatic").tag(ControlsConfig.ButtonIcons.auto)
                     Text("Nintendo").tag(ControlsConfig.ButtonIcons.nintendo)
                     Text("Xbox").tag(ControlsConfig.ButtonIcons.xbox)
                     Text("PlayStation").tag(ControlsConfig.ButtonIcons.playstation)
                     Text("Steam").tag(ControlsConfig.ButtonIcons.steam)
                 }
+                ControllerIconsPicker(selection: Bindable(controllers).chosenIcons)
+                    .help("The buttons shown on this page")
+            } header: {
+                Text("Controllers")
+            } footer: {
+                Text("Each kind of controller keeps its own buttons. The game uses those of the one you used last when it starts.")
             }
             Section {
                 ForEach(ControlsConfig.Action.allCases) { action in
                     HStack {
                         Text(action.label)
+                            .foregroundStyle(isPressed(action) ? AnyShapeStyle(Palette.accentText) : AnyShapeStyle(.primary))
                             .frame(width: 120, alignment: .leading)
                         Spacer()
                         Button(recording == action ? String(localized: "Press a key…") : (config.keys[action] ?? action.defaultKey)) {
                             beginRecording(action)
                         }
                         .frame(width: 112)
-                        Picker("", selection: Binding(
-                            get: { config.pads[action] ?? action.defaultPad },
-                            set: { config.pads[action] = $0 }
-                        )) {
-                            ForEach(ControlsConfig.padChoices, id: \.id) { choice in
-                                Text(choice.label).tag(choice.id)
-                            }
-                        }
-                        .labelsHidden()
-                        .frame(width: 180)
+                        padCell(action)
+                            .frame(width: 180, alignment: .leading)
                     }
                 }
                 HStack {
                     Spacer()
                     Button("Reset to Defaults") {
                         stopRecording()
+                        padListening = nil
                         config = ControlsConfig()
+                        pads = config.pads
                     }
                 }
             } header: {
                 Text("Bindings")
             } footer: {
-                Text("Saved in controls.ini for \(profile.name). Press Escape while recording to cancel.")
+                Text("Click a key or a controller button, then press the new one. Saved in controls.ini for \(profile.name).")
             }
             .onAppear {
                 load(profile)
-                refreshControllers()
+                controllers.startWatchingPresses()
             }
-            .onDisappear { stopRecording() }
+            .onDisappear {
+                stopRecording()
+                padListening = nil
+                controllers.stopWatchingPresses()
+            }
             .onChange(of: profile.uuid) { load(profile) }
             .onChange(of: config) { _, newValue in
                 guard loadedProfileID == profile.uuid else { return }
-                try? newValue.save(to: ControlsConfig.file(in: profile.gameFolder))
+                // The controller's buttons are saved below, each controller's own.
+                var keys = newValue
+                keys.pads = ControlsConfig.load(from: ControlsConfig.file(in: profile.gameFolder)).pads
+                try? keys.save(to: ControlsConfig.file(in: profile.gameFolder))
             }
-            .onReceive(NotificationCenter.default.publisher(for: .GCControllerDidConnect)) { _ in refreshControllers() }
-            .onReceive(NotificationCenter.default.publisher(for: .GCControllerDidDisconnect)) { _ in refreshControllers() }
+            .onChange(of: controllerPads) { _, newValue in
+                // Only a real change: showing the page must not make the file.
+                guard loadedProfileID == profile.uuid, newValue != ControlsConfig.controllerPads(in: profile.gameFolder) else { return }
+                do {
+                    try ControlsConfig.write(controllerPads: newValue, in: profile.gameFolder, controller: controllers.current)
+                } catch {
+                    model.log.post(.error, "Unable to save the controller's buttons: \(error.localizedDescription)", source: "Settings")
+                }
+            }
+            .onChange(of: padListening) { _, action in
+                if action != nil { listenForEscape() } else if recording == nil { stopRecording() }
+            }
         } else {
             Section {
                 Text("Install Egg of Time first to configure controls.")
@@ -406,14 +431,36 @@ struct ControlsSettingsView: View {
     private func load(_ profile: Profile) {
         loadedProfileID = nil
         config = ControlsConfig.load(from: ControlsConfig.file(in: profile.gameFolder))
+        controllerPads = ControlsConfig.controllerPads(in: profile.gameFolder)
         loadedProfileID = profile.uuid
     }
 
-    private func refreshControllers() {
-        controllers = GCController.controllers().map { $0.vendorName ?? String(localized: "Game Controller") }
+    private func padCell(_ action: ControlsConfig.Action) -> some View {
+        let name = pads[action] ?? action.defaultPad
+        return ControllerButtonPicker(String(localized: "Controller button for \(action.label)"),
+                                      selection: Binding { ControlsConfig.button(name) } set: { pads.assign($0, to: action) },
+                                      isListening: Binding { padListening == action } set: { padListening = $0 ? action : nil },
+                                      monitor: controllers, choices: ControlsConfig.padChoices.compactMap(ControlsConfig.button),
+                                      unknown: name == "none" ? nil : String(localized: "Other (\(name))"))
+            .pressedHighlight(isPressed(action), accent: Palette.accent, cornerRadius: Radius.control)
+    }
+
+    private func isPressed(_ action: ControlsConfig.Action) -> Bool {
+        ControlsConfig.button(pads[action] ?? action.defaultPad).map(controllers.pressed.contains) ?? false
+    }
+
+    /// Escape gives up on a controller button.
+    private func listenForEscape() {
+        stopRecording()
+        monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+            guard event.keyCode == 53 else { return event }
+            padListening = nil
+            return nil
+        }
     }
 
     private func beginRecording(_ action: ControlsConfig.Action) {
+        padListening = nil
         stopRecording()
         recording = action
         monitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .flagsChanged]) { event in

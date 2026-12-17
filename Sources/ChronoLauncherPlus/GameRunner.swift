@@ -135,6 +135,12 @@ extension AppModel {
         }
         let ra: (username: String, token: String)? = achievements.store.account.map { ($0.username, $0.token) }
         log.post(.info, "Starting \(profile.name) (Egg of Time \(profile.gameVersion))", source: "Play")
+        // The buttons of the controller in use. Failing that, the game starts with the last ones.
+        do {
+            try ControlsConfig.prepareLaunch(in: profile.gameFolder, controller: controllers.current)
+        } catch {
+            log.post(.error, "Unable to set the controller's buttons: \(error.localizedDescription)", source: "Play")
+        }
         do {
             game = try await GameRunner(
                 profile: profile,

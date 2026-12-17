@@ -8,7 +8,7 @@ public extension SaveLayout {
     /// the temporary ROM.
     static let chronoTrigger = SaveLayout(
         folder: "rom",
-        settings: ["eggoftime.ini", "controls.ini", "local_achievements.ini"],
+        settings: ["eggoftime.ini", "controls.ini", "controllers.json", "local_achievements.ini"],
         files: .matching { $0.hasSuffix(".sav") || $0.hasSuffix(".state") },
         removedFromCopy: ["game/rom/\(Game.romFileName)"])
 }

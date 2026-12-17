@@ -1,6 +1,7 @@
 import AppKit
 import AppTestKit
 import ChronoLauncherPlusKit
+import ControllerKit
 import SwiftData
 
 /// Self-test: exercises Chrono Launcher Plus against a /tmp store and exits 0 when every check passes.
@@ -34,6 +35,23 @@ extension SelfTest {
             try? controls.save(to: ControlsConfig.file(in: tmpDir))
             let reloadedControls = ControlsConfig.load(from: ControlsConfig.file(in: tmpDir))
             check("controls.ini round-trip", reloadedControls == controls)
+
+            // Each controller keeps its own buttons, and the game gets those of the one in use.
+            let unknown = ControlsConfig.padChoices.filter { ControlsConfig.button($0).map(ControlsConfig.name) != $0 }
+            check("every controller button offered is one ControllerKit knows", unknown.isEmpty, "\(unknown)")
+            let stadia = ConnectedController(name: "Stadia Controller"), pro = ConnectedController(name: "Pro Controller")
+            var pads = ControlsConfig.controllerPads(in: tmpDir)
+            pads[stadia].assign(.select, to: .a)
+            do {
+                try ControlsConfig.write(controllerPads: pads, in: tmpDir, controller: stadia)
+                let saved = ControlsConfig.load(from: ControlsConfig.file(in: tmpDir)).pads
+                check("a button assigned on one controller trades with Select, and Exit Game keeps its own",
+                      saved[.a] == "back" && saved[.select] == "b" && saved[.exitgame] == "back", "\(saved)")
+                try ControlsConfig.prepareLaunch(in: tmpDir, controller: pro)
+                check("another controller starts with its own buttons", ControlsConfig.load(from: ControlsConfig.file(in: tmpDir)) == controls)
+            } catch {
+                check("each controller's buttons are saved", false, error.localizedDescription)
+            }
 
             // Save backup & restore round-trip.
             let savesDir = SaveLayout.chronoTrigger.saves(game: tmpDir)

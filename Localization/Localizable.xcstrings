@@ -511,12 +511,12 @@
         }
       }
     },
-    "Button prompts": {
+    "Buttons shown in the game": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Icônes des boutons"
+            "value": "Boutons affichés dans le jeu"
           }
         }
       }
@@ -761,6 +761,16 @@
         }
       }
     },
+    "Click a key or a controller button, then press the new one. Saved in controls.ini for %@.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cliquez sur une touche ou un bouton de la manette, puis appuyez sur le nouveau. Enregistré dans controls.ini pour %@."
+          }
+        }
+      }
+    },
     "Close": {
       "localizations": {
         "fr": {
@@ -807,6 +817,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Manette"
+          }
+        }
+      }
+    },
+    "Controller button for %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bouton de manette pour %@"
+          }
+        }
+      }
+    },
+    "Controller icons: Universal Dynamic Input (CC0)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Icônes de manette : Universal Dynamic Input (CC0)"
+          }
+        }
+      }
+    },
+    "Controllers": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manettes"
           }
         }
       }
@@ -997,6 +1037,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Multiplicateur d’EXP"
+          }
+        }
+      }
+    },
+    "Each kind of controller keeps its own buttons. The game uses those of the one you used last when it starts.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chaque modèle de manette garde ses propres boutons. Au démarrage, le jeu prend ceux de la dernière manette utilisée."
           }
         }
       }
@@ -2261,6 +2311,16 @@
         }
       }
     },
+    "Other (%@)": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autre (%@)"
+          }
+        }
+      }
+    },
     "Parchment": {
       "localizations": {
         "fr": {
@@ -3097,6 +3157,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Les fichiers d’Egg of Time de ce profil sont manquants. Réinstallez ou mettez à jour le profil."
+          }
+        }
+      }
+    },
+    "The buttons shown on this page": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les boutons affichés sur cette page"
           }
         }
       }

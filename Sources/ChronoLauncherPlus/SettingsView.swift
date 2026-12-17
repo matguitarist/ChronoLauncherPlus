@@ -1,6 +1,7 @@
 import AppKit
 import AppShellUpdates
 import ChronoLauncherPlusKit
+import ControllerKit
 import SwiftUI
 
 struct SettingsView: View {
@@ -224,6 +225,7 @@ struct AboutSection: View {
                 Spacer()
                 Link("EoT Save Editor", destination: Credits.saveEditor)
             }
+            Link("Controller icons: Universal Dynamic Input (CC0)", destination: ControllerIcons.creditURL)
         } header: {
             Text("About")
         } footer: {
@@ -241,6 +243,7 @@ enum AboutCredits {
                 ("Egg of Time", Credits.eggOfTime),
                 ("MIT", Credits.eggOfTimeLicense),
                 ("ds-decomp", Credits.dsDecomp),
+                (ControllerIcons.creditName, ControllerIcons.creditURL),
             ]),
             .text(String(localized: "Chrono Launcher Plus ships no game files. Your ROM stays where it is.")),
         ]

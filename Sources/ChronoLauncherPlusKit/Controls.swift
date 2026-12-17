@@ -57,24 +57,9 @@ public struct ControlsConfig: Equatable, Sendable {
     }
 
     /// Known SDL3 gamepad button / trigger names accepted by Egg of Time's `controls.c`.
-    public static let padChoices: [(id: String, label: String)] = [
-        ("none", "None"),
-        ("a", "South (B / A / Cross)"),
-        ("b", "East (A / B / Circle)"),
-        ("x", "West (Y / X / Square)"),
-        ("y", "North (X / Y / Triangle)"),
-        ("leftshoulder", "L1 / LB"),
-        ("rightshoulder", "R1 / RB"),
-        ("lefttrigger", "L2 / LT"),
-        ("righttrigger", "R2 / RT"),
-        ("start", "Start / Options"),
-        ("back", "Select / Back"),
-        ("dpup", "D-Pad Up"),
-        ("dpdown", "D-Pad Down"),
-        ("dpleft", "D-Pad Left"),
-        ("dpright", "D-Pad Right"),
-        ("leftstick", "L3"),
-        ("rightstick", "R3"),
+    public static let padChoices = [
+        "a", "b", "x", "y", "leftshoulder", "rightshoulder", "lefttrigger", "righttrigger", "start", "back",
+        "dpup", "dpdown", "dpleft", "dpright", "leftstick", "rightstick",
     ]
 
     public var keys: [Action: String]
@@ -132,9 +117,5 @@ public struct ControlsConfig: Equatable, Sendable {
     public func save(to url: URL) throws {
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         try Data(serialize().utf8).write(to: url, options: .atomic)
-    }
-
-    public static func padLabel(for id: String) -> String {
-        padChoices.first { $0.id == id }?.label ?? id
     }
 }

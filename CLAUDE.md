@@ -56,6 +56,9 @@ Shared rules for how every project is laid out and named:
 ## Checks specific to this app
 
 - `APP_SNAPSHOT_MIN=1 tools/snap.sh` shoots the window at its smallest size.
+- `APP_SNAPSHOT_CONTROLLER="Pro Controller;Stadia Controller" tools/snap.sh` shows Settings › Controls as with those
+  controllers connected, the first in use (ControllerKit guesses the family from the name); empty for none.
+  `APP_SNAPSHOT_PRESSED=right,l1` holds buttons down.
 - `CHRONO_ROM_PATH=<rom> tools/selftest.sh` also tests real ROM verification against the given ROM.
 - Never test against the real database, `~/Library/Application Support/ChronoLauncherPlus/ChronoLauncherPlus.store`.
 - Never copy, ship, upload or download the ROM, any Square Enix / Nintendo art, or code generated from the ROM.
