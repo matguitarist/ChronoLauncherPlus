@@ -259,7 +259,7 @@ struct UpdateSettings: View {
 
     var body: some View {
         @Bindable var model = model
-        Section("Launcher Updates") {
+        Section("Automatic Updates") {
             Toggle(isOn: $model.checksForUpdates) {
                 Text("Check for updates automatically")
                 Text(updatesNote)

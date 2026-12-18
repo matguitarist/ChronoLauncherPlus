@@ -391,6 +391,16 @@
         }
       }
     },
+    "Automatic Updates": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mises à jour automatiques"
+          }
+        }
+      }
+    },
     "Back Up Now": {
       "localizations": {
         "fr": {
@@ -1371,7 +1381,7 @@
         }
       }
     },
-    "Fullscreen": {
+    "Full screen": {
       "localizations": {
         "fr": {
           "stringUnit": {
@@ -1427,6 +1437,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Journal du jeu"
+          }
+        }
+      }
+    },
+    "Game language": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Langue du jeu"
           }
         }
       }
@@ -1547,16 +1567,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ importée sous le nom CT.sav."
-          }
-        }
-      }
-    },
-    "In-game language": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Langue du jeu"
           }
         }
       }
@@ -1777,16 +1787,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dernière sur GitHub"
-          }
-        }
-      }
-    },
-    "Launcher Updates": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mises à jour du lanceur"
           }
         }
       }
@@ -2571,16 +2571,6 @@
         }
       }
     },
-    "Restore Defaults": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rétablir les valeurs par défaut"
-          }
-        }
-      }
-    },
     "Restart Now": {
       "localizations": {
         "fr": {
@@ -2597,6 +2587,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Restaurer"
+          }
+        }
+      }
+    },
+    "Restore Defaults": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rétablir les valeurs par défaut"
           }
         }
       }
@@ -3517,6 +3517,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Impossible d’enregistrer le rapport. Le disque manque peut-être d’espace."
+          }
+        }
+      }
+    },
+    "Unable to save these settings: %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible d’enregistrer ces réglages : %@"
           }
         }
       }

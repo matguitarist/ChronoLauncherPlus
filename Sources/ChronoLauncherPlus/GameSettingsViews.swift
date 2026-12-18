@@ -2,6 +2,7 @@ import AppKit
 import ChronoLauncherPlusKit
 import ControllerKit
 import ControllerKitUI
+import LauncherKitUI
 import SwiftUI
 
 struct DisplaySettingsView: View {
@@ -10,171 +11,181 @@ struct DisplaySettingsView: View {
     @State private var loadedProfileID: UUID?
     @State private var installedShaders: [RetroArchFilter.Installed] = []
     @State private var hasRetroArchPack = false
+    @State private var saveError: String?
 
     var body: some View {
         if let profile = model.currentProfile {
-            Section("Window & Screen") {
-                Picker("Window mode", selection: $settings.windowMode) {
-                    Text("Windowed").tag(GameSettings.WindowMode.windowed)
-                    Text("Borderless windowed").tag(GameSettings.WindowMode.borderless)
-                    Text("Fullscreen").tag(GameSettings.WindowMode.fullscreen)
-                }
-                Picker("Layout", selection: $settings.layout) {
-                    Text("Single screen (SNES-style)").tag(GameSettings.ScreenLayout.top)
-                    Text("Stacked (two screens)").tag(GameSettings.ScreenLayout.stacked)
-                    Text("Side by side").tag(GameSettings.ScreenLayout.side)
-                    Text("Bottom screen only").tag(GameSettings.ScreenLayout.bottom)
-                }
-                Picker("Aspect ratio", selection: $settings.aspect) {
-                    Text("Original (4:3)").tag(GameSettings.AspectRatio.original)
-                    Text("5:3").tag(GameSettings.AspectRatio.fiveThree)
-                    Text("16:9 (Widescreen)").tag(GameSettings.AspectRatio.sixteenNine)
-                    Text("Ultrawide (21:9)").tag(GameSettings.AspectRatio.ultrawide)
-                    Text("Fit screen").tag(GameSettings.AspectRatio.fit)
-                }
-                Picker("Zoom out", selection: $settings.zoom) {
-                    Text("Off").tag(GameSettings.ZoomOut.off)
-                    Text("90%").tag(GameSettings.ZoomOut.ninety)
-                    Text("85%").tag(GameSettings.ZoomOut.eightyFive)
-                    Text("77%").tag(GameSettings.ZoomOut.seventySeven)
-                }
-                Toggle("Fill screen sides", isOn: $settings.fillSides)
+            ProfileSettingsSection(profiles: model.profiles, current: profile, isPlaying: model.isPlaying) {
+                model.selection = $0.uuid
             }
-            Section("Rendering") {
-                Picker("Internal resolution", selection: $settings.resolution) {
-                    Text("Auto").tag(GameSettings.Resolution.auto)
-                    ForEach(GameSettings.Resolution.allCases.dropFirst()) { res in
-                        Text("\(res.rawValue)×").tag(res)
+            Group {
+                Section("Window & Screen") {
+                    Picker("Window mode", selection: $settings.windowMode) {
+                        Text("Windowed").tag(GameSettings.WindowMode.windowed)
+                        Text("Borderless windowed").tag(GameSettings.WindowMode.borderless)
+                        Text("Full screen").tag(GameSettings.WindowMode.fullscreen)
+                    }
+                    Picker("Layout", selection: $settings.layout) {
+                        Text("Single screen (SNES-style)").tag(GameSettings.ScreenLayout.top)
+                        Text("Stacked (two screens)").tag(GameSettings.ScreenLayout.stacked)
+                        Text("Side by side").tag(GameSettings.ScreenLayout.side)
+                        Text("Bottom screen only").tag(GameSettings.ScreenLayout.bottom)
+                    }
+                    Picker("Aspect ratio", selection: $settings.aspect) {
+                        Text("Original (4:3)").tag(GameSettings.AspectRatio.original)
+                        Text("5:3").tag(GameSettings.AspectRatio.fiveThree)
+                        Text("16:9 (Widescreen)").tag(GameSettings.AspectRatio.sixteenNine)
+                        Text("Ultrawide (21:9)").tag(GameSettings.AspectRatio.ultrawide)
+                        Text("Fit screen").tag(GameSettings.AspectRatio.fit)
+                    }
+                    Picker("Zoom out", selection: $settings.zoom) {
+                        Text("Off").tag(GameSettings.ZoomOut.off)
+                        Text("90%").tag(GameSettings.ZoomOut.ninety)
+                        Text("85%").tag(GameSettings.ZoomOut.eightyFive)
+                        Text("77%").tag(GameSettings.ZoomOut.seventySeven)
+                    }
+                    Toggle("Fill screen sides", isOn: $settings.fillSides)
+                }
+                Section("Rendering") {
+                    Picker("Internal resolution", selection: $settings.resolution) {
+                        Text("Auto").tag(GameSettings.Resolution.auto)
+                        ForEach(GameSettings.Resolution.allCases.dropFirst()) { res in
+                            Text("\(res.rawValue)×").tag(res)
+                        }
+                    }
+                    Picker("Framerate", selection: $settings.fps) {
+                        Text("30 fps").tag(GameSettings.Framerate.fps30)
+                        Text("60 fps").tag(GameSettings.Framerate.fps60)
+                        Text("90 fps").tag(GameSettings.Framerate.fps90)
+                        Text("120 fps").tag(GameSettings.Framerate.fps120)
+                        Text("144 fps").tag(GameSettings.Framerate.fps144)
+                        Text("Unlimited").tag(GameSettings.Framerate.unlimited)
+                    }
+                    Toggle("V-Sync", isOn: $settings.vsync)
+                    Picker("Graphics filter", selection: $settings.filter) {
+                        Text("Off (Pixel)").tag(GameSettings.GraphicsFilter.pixel)
+                        Text("Sharp").tag(GameSettings.GraphicsFilter.sharp)
+                        Text("Smooth").tag(GameSettings.GraphicsFilter.smooth)
+                        Text("LCD (DS)").tag(GameSettings.GraphicsFilter.lcd)
+                    }
+                    Picker("Color palette", selection: $settings.color) {
+                        Text("Original (DS)").tag(GameSettings.ColorMode.ds)
+                        Text("SNES light").tag(GameSettings.ColorMode.light)
+                        Text("SNES moderate").tag(GameSettings.ColorMode.moderate)
+                        Text("SNES strong").tag(GameSettings.ColorMode.strong)
                     }
                 }
-                Picker("Framerate", selection: $settings.fps) {
-                    Text("30 fps").tag(GameSettings.Framerate.fps30)
-                    Text("60 fps").tag(GameSettings.Framerate.fps60)
-                    Text("90 fps").tag(GameSettings.Framerate.fps90)
-                    Text("120 fps").tag(GameSettings.Framerate.fps120)
-                    Text("144 fps").tag(GameSettings.Framerate.fps144)
-                    Text("Unlimited").tag(GameSettings.Framerate.unlimited)
-                }
-                Toggle("V-Sync", isOn: $settings.vsync)
-                Picker("Graphics filter", selection: $settings.filter) {
-                    Text("Off (Pixel)").tag(GameSettings.GraphicsFilter.pixel)
-                    Text("Sharp").tag(GameSettings.GraphicsFilter.sharp)
-                    Text("Smooth").tag(GameSettings.GraphicsFilter.smooth)
-                    Text("LCD (DS)").tag(GameSettings.GraphicsFilter.lcd)
-                }
-                Picker("Color palette", selection: $settings.color) {
-                    Text("Original (DS)").tag(GameSettings.ColorMode.ds)
-                    Text("SNES light").tag(GameSettings.ColorMode.light)
-                    Text("SNES moderate").tag(GameSettings.ColorMode.moderate)
-                    Text("SNES strong").tag(GameSettings.ColorMode.strong)
-                }
-            }
-            Section {
-                Picker("Shader", selection: $settings.shader) {
-                    Text("Off").tag("off")
-                    ForEach(installedShaders) { shader in
-                        Text(verbatim: shader.isSlang ? "\(shader.label) (Slang)" : shader.label).tag(shader.key)
+                Section {
+                    Picker("Shader", selection: $settings.shader) {
+                        Text("Off").tag("off")
+                        ForEach(installedShaders) { shader in
+                            Text(verbatim: shader.isSlang ? "\(shader.label) (Slang)" : shader.label).tag(shader.key)
+                        }
                     }
-                }
-                if let progress = model.shaderDownloadProgress {
-                    ProgressView(value: progress) {
-                        HStack {
-                            Text("Downloading RetroArch shaders…")
-                            Spacer()
-                            Text("\(Int((progress * 100).rounded()))%")
-                                .monospacedDigit()
+                    if let progress = model.shaderDownloadProgress {
+                        ProgressView(value: progress) {
+                            HStack {
+                                Text("Downloading RetroArch shaders…")
+                                Spacer()
+                                Text("\(Int((progress * 100).rounded()))%")
+                                    .monospacedDigit()
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                    if let error = model.shaderError {
+                        Label(error, systemImage: "exclamationmark.triangle.fill")
+                            .symbolRenderingMode(.multicolor)
+                    }
+                    HStack {
+                        if !installedShaders.isEmpty {
+                            Text("\(installedShaders.count) shaders installed")
+                                .font(.callout)
                                 .foregroundStyle(.secondary)
                         }
-                    }
-                }
-                if let error = model.shaderError {
-                    Label(error, systemImage: "exclamationmark.triangle.fill")
-                        .symbolRenderingMode(.multicolor)
-                }
-                HStack {
-                    if !installedShaders.isEmpty {
-                        Text("\(installedShaders.count) shaders installed")
-                            .font(.callout)
-                            .foregroundStyle(.secondary)
-                    }
-                    Spacer()
-                    if hasRetroArchPack {
-                        Button("Update Shaders") {
-                            Task {
-                                await model.downloadRetroArchShaders(for: profile, force: true)
+                        Spacer()
+                        if hasRetroArchPack {
+                            Button("Update Shaders") {
+                                Task {
+                                    await model.downloadRetroArchShaders(for: profile, force: true)
+                                    refreshShaders(profile)
+                                }
+                            }
+                            .disabled(model.isPlaying || model.shaderDownloadProgress != nil)
+                            Button("Remove RetroArch Shaders") {
+                                model.removeRetroArchShaders(from: profile)
                                 refreshShaders(profile)
+                                if !installedShaders.contains(where: { $0.key == settings.shader }) {
+                                    settings.shader = "off"
+                                }
                             }
-                        }
-                        .disabled(model.isPlaying || model.shaderDownloadProgress != nil)
-                        Button("Remove RetroArch Shaders") {
-                            model.removeRetroArchShaders(from: profile)
-                            refreshShaders(profile)
-                            if !installedShaders.contains(where: { $0.key == settings.shader }) {
-                                settings.shader = "off"
+                            .disabled(model.isPlaying || model.shaderDownloadProgress != nil)
+                        } else {
+                            Button("Download RetroArch Shaders") {
+                                Task {
+                                    await model.downloadRetroArchShaders(for: profile, force: false)
+                                    refreshShaders(profile)
+                                }
                             }
+                            .disabled(model.isPlaying || model.shaderDownloadProgress != nil)
                         }
-                        .disabled(model.isPlaying || model.shaderDownloadProgress != nil)
-                    } else {
-                        Button("Download RetroArch Shaders") {
-                            Task {
-                                await model.downloadRetroArchShaders(for: profile, force: false)
-                                refreshShaders(profile)
-                            }
+                    }
+                } header: {
+                    Text("Shaders")
+                } footer: {
+                    Text("Egg of Time runs libretro GLSL (.glslp) and Slang (.slangp via librashader) shaders on OpenGL 3.3+. On macOS, SDL3’s OpenGL renderer is capped at OpenGL 2.1, so custom shaders are currently skipped by Egg of Time until upstream adds Metal shader support. Use Graphics filter (LCD, Sharp, Smooth) above in the meantime.")
+                }
+                Section("Minimap") {
+                    Toggle("Show minimap in single-screen mode", isOn: $settings.minimap)
+                    Picker("Minimap size", selection: $settings.minimapSize) {
+                        Text("Big").tag(GameSettings.MinimapSize.big)
+                        Text("Medium").tag(GameSettings.MinimapSize.medium)
+                        Text("Small").tag(GameSettings.MinimapSize.small)
+                    }
+                    .disabled(!settings.minimap)
+                    Picker("Minimap background", selection: $settings.minimapBackground) {
+                        Text("Off").tag(GameSettings.MinimapBackground.off)
+                        Text("Parchment").tag(GameSettings.MinimapBackground.on)
+                        Text("Shadow").tag(GameSettings.MinimapBackground.shadow)
+                    }
+                    .disabled(!settings.minimap)
+                }
+                Section {
+                    Picker("Big font size", selection: $settings.fontBig) {
+                        ForEach(GameSettings.fontSizes, id: \.self) { size in
+                            Text(size == "default" ? String(localized: "Default") : "\(size) px").tag(size)
                         }
-                        .disabled(model.isPlaying || model.shaderDownloadProgress != nil)
                     }
-                }
-            } header: {
-                Text("Shaders")
-            } footer: {
-                Text("Egg of Time runs libretro GLSL (.glslp) and Slang (.slangp via librashader) shaders on OpenGL 3.3+. On macOS, SDL3’s OpenGL renderer is capped at OpenGL 2.1, so custom shaders are currently skipped by Egg of Time until upstream adds Metal shader support. Use Graphics filter (LCD, Sharp, Smooth) above in the meantime.")
-            }
-            Section("Minimap") {
-                Toggle("Show minimap in single-screen mode", isOn: $settings.minimap)
-                Picker("Minimap size", selection: $settings.minimapSize) {
-                    Text("Big").tag(GameSettings.MinimapSize.big)
-                    Text("Medium").tag(GameSettings.MinimapSize.medium)
-                    Text("Small").tag(GameSettings.MinimapSize.small)
-                }
-                .disabled(!settings.minimap)
-                Picker("Minimap background", selection: $settings.minimapBackground) {
-                    Text("Off").tag(GameSettings.MinimapBackground.off)
-                    Text("Parchment").tag(GameSettings.MinimapBackground.on)
-                    Text("Shadow").tag(GameSettings.MinimapBackground.shadow)
-                }
-                .disabled(!settings.minimap)
-            }
-            Section {
-                Picker("Big font size", selection: $settings.fontBig) {
-                    ForEach(GameSettings.fontSizes, id: \.self) { size in
-                        Text(size == "default" ? String(localized: "Default") : "\(size) px").tag(size)
+                    Picker("Small font size", selection: $settings.fontSmall) {
+                        ForEach(GameSettings.fontSizes, id: \.self) { size in
+                            Text(size == "default" ? String(localized: "Default") : "\(size) px").tag(size)
+                        }
                     }
-                }
-                Picker("Small font size", selection: $settings.fontSmall) {
-                    ForEach(GameSettings.fontSizes, id: \.self) { size in
-                        Text(size == "default" ? String(localized: "Default") : "\(size) px").tag(size)
+                    HStack {
+                        Spacer()
+                        Button("Open Fonts Folder") {
+                            let fonts = profile.gameFolder.appending(path: "mods/graphics/fonts", directoryHint: .isDirectory)
+                            try? FileManager.default.createDirectory(at: fonts, withIntermediateDirectories: true)
+                            NSWorkspace.shared.open(fonts)
+                        }
                     }
+                } header: {
+                    Text("Font Mods")
+                } footer: {
+                    Text("Applies to custom .ttf or .otf font files placed in mods/graphics/fonts.")
                 }
-                HStack {
-                    Spacer()
-                    Button("Open Fonts Folder") {
-                        let fonts = profile.gameFolder.appending(path: "mods/graphics/fonts", directoryHint: .isDirectory)
-                        try? FileManager.default.createDirectory(at: fonts, withIntermediateDirectories: true)
-                        NSWorkspace.shared.open(fonts)
-                    }
+                .onAppear { load(profile) }
+                .onChange(of: profile.uuid) { load(profile) }
+                .onChange(of: model.shadersRevision) { refreshShaders(profile) }
+                .onChange(of: settings) { _, newValue in
+                    guard loadedProfileID == profile.uuid else { return }
+                    save(newValue, profile)
                 }
-            } header: {
-                Text("Font Mods")
-            } footer: {
-                Text("Applies to custom .ttf or .otf font files placed in mods/graphics/fonts.")
             }
-            .onAppear { load(profile) }
-            .onChange(of: profile.uuid) { load(profile) }
-            .onChange(of: model.shadersRevision) { refreshShaders(profile) }
-            .onChange(of: settings) { _, newValue in
-                guard loadedProfileID == profile.uuid else { return }
-                try? newValue.save(to: GameSettings.file(in: profile.gameFolder))
-            }
+            .disabled(model.isPlaying)
+            // The game rewrites its files when it quits: read them again then.
+            .onChange(of: model.isPlaying) { load(profile) }
+            SettingsErrorSection(saveError)
         } else {
             Section {
                 Text("Install Egg of Time first to configure display settings for your profile.")
@@ -188,6 +199,17 @@ struct DisplaySettingsView: View {
         settings = GameSettings.load(from: GameSettings.file(in: profile.gameFolder))
         refreshShaders(profile)
         loadedProfileID = profile.uuid
+    }
+
+    private func save(_ settings: GameSettings, _ profile: Profile) {
+        guard !model.isPlaying else { return }
+        do {
+            try settings.save(to: GameSettings.file(in: profile.gameFolder))
+            saveError = nil
+        } catch {
+            saveError = String(localized: "Unable to save these settings: \(error.localizedDescription)")
+            model.log.post(.error, "Unable to save the settings of \(profile.name): \(error.localizedDescription)", source: "Settings")
+        }
     }
 
     private func refreshShaders(_ profile: Profile) {
@@ -260,50 +282,60 @@ struct GameplaySettingsView: View {
     @Environment(AppModel.self) private var model
     @State private var settings = GameSettings()
     @State private var loadedProfileID: UUID?
+    @State private var saveError: String?
 
     var body: some View {
         if let profile = model.currentProfile {
-            Section("Game & Startup") {
-                Picker("In-game language", selection: $settings.language) {
-                    Text("English").tag(GameSettings.GameLanguage.english)
-                    Text("Français").tag(GameSettings.GameLanguage.french)
-                    Text("日本語").tag(GameSettings.GameLanguage.japanese)
-                }
-                Toggle("Skip intro logos", isOn: $settings.skipLogos)
-                Toggle("Skip intro movie", isOn: $settings.skipIntro)
-                Toggle("Enable mods", isOn: $settings.modsEnabled)
+            ProfileSettingsSection(profiles: model.profiles, current: profile, isPlaying: model.isPlaying) {
+                model.selection = $0.uuid
             }
-            Section("Fast Forward") {
-                Picker("Fast forward music", selection: $settings.ffMusic) {
-                    Text("Sped up").tag(GameSettings.FastForwardMusic.fast)
-                    Text("Normal speed").tag(GameSettings.FastForwardMusic.normal)
+            Group {
+                Section("Game & Startup") {
+                    Picker("Game language", selection: $settings.language) {
+                        Text("English").tag(GameSettings.GameLanguage.english)
+                        Text("Français").tag(GameSettings.GameLanguage.french)
+                        Text("日本語").tag(GameSettings.GameLanguage.japanese)
+                    }
+                    Toggle("Skip intro logos", isOn: $settings.skipLogos)
+                    Toggle("Skip intro movie", isOn: $settings.skipIntro)
+                    Toggle("Enable mods", isOn: $settings.modsEnabled)
                 }
-                Picker("Fast forward sound", selection: $settings.ffSound) {
-                    Text("All").tag(GameSettings.FastForwardSound.all)
-                    Text("Music only").tag(GameSettings.FastForwardSound.music)
+                Section("Fast Forward") {
+                    Picker("Fast forward music", selection: $settings.ffMusic) {
+                        Text("Sped up").tag(GameSettings.FastForwardMusic.fast)
+                        Text("Normal speed").tag(GameSettings.FastForwardMusic.normal)
+                    }
+                    Picker("Fast forward sound", selection: $settings.ffSound) {
+                        Text("All").tag(GameSettings.FastForwardSound.all)
+                        Text("Music only").tag(GameSettings.FastForwardSound.music)
+                    }
+                }
+                Section {
+                    Picker("EXP multiplier", selection: $settings.cheatExp) {
+                        multiplierOptions
+                    }
+                    Picker("Tech Points (TP) multiplier", selection: $settings.cheatTp) {
+                        multiplierOptions
+                    }
+                    Toggle("Infinite HP", isOn: $settings.cheatHp)
+                    Toggle("Infinite MP", isOn: $settings.cheatMp)
+                    Toggle("Infinite money", isOn: $settings.cheatGold)
+                } header: {
+                    Text("Cheats")
+                } footer: {
+                    Text("Saved in eggoftime.ini for \(profile.name).")
+                }
+                .onAppear { load(profile) }
+                .onChange(of: profile.uuid) { load(profile) }
+                .onChange(of: settings) { _, newValue in
+                    guard loadedProfileID == profile.uuid else { return }
+                    save(newValue, profile)
                 }
             }
-            Section {
-                Picker("EXP multiplier", selection: $settings.cheatExp) {
-                    multiplierOptions
-                }
-                Picker("Tech Points (TP) multiplier", selection: $settings.cheatTp) {
-                    multiplierOptions
-                }
-                Toggle("Infinite HP", isOn: $settings.cheatHp)
-                Toggle("Infinite MP", isOn: $settings.cheatMp)
-                Toggle("Infinite money", isOn: $settings.cheatGold)
-            } header: {
-                Text("Cheats")
-            } footer: {
-                Text("Saved in eggoftime.ini for \(profile.name).")
-            }
-            .onAppear { load(profile) }
-            .onChange(of: profile.uuid) { load(profile) }
-            .onChange(of: settings) { _, newValue in
-                guard loadedProfileID == profile.uuid else { return }
-                try? newValue.save(to: GameSettings.file(in: profile.gameFolder))
-            }
+            .disabled(model.isPlaying)
+            // The game rewrites its files when it quits: read them again then.
+            .onChange(of: model.isPlaying) { load(profile) }
+            SettingsErrorSection(saveError)
         } else {
             Section {
                 Text("Install Egg of Time first to configure gameplay settings.")
@@ -325,6 +357,17 @@ struct GameplaySettingsView: View {
         settings = GameSettings.load(from: GameSettings.file(in: profile.gameFolder))
         loadedProfileID = profile.uuid
     }
+
+    private func save(_ settings: GameSettings, _ profile: Profile) {
+        guard !model.isPlaying else { return }
+        do {
+            try settings.save(to: GameSettings.file(in: profile.gameFolder))
+            saveError = nil
+        } catch {
+            saveError = String(localized: "Unable to save these settings: \(error.localizedDescription)")
+            model.log.post(.error, "Unable to save the settings of \(profile.name): \(error.localizedDescription)", source: "Settings")
+        }
+    }
 }
 
 struct ControlsSettingsView: View {
@@ -336,6 +379,7 @@ struct ControlsSettingsView: View {
     @State private var padListening: ControlsConfig.Action?
     @State private var monitor: Any?
     @State private var controllerPads = PerController(shared: ControlsConfig().pads)
+    @State private var saveError: String?
 
     private var controllers: ControllerMonitor { model.controllers }
     /// The buttons of the controller in use: each model keeps its own.
@@ -346,72 +390,87 @@ struct ControlsSettingsView: View {
 
     var body: some View {
         if let profile = model.currentProfile {
-            ControllersSection(controllers, accent: Palette.accent,
-                               footer: Text("Each kind of controller keeps its own buttons. The game uses those of the one you used last when it starts.")) {
-                Picker("Buttons shown in the game", selection: $config.icons) {
-                    Text("Automatic").tag(ControlsConfig.ButtonIcons.auto)
-                    Text("Nintendo").tag(ControlsConfig.ButtonIcons.nintendo)
-                    Text("Xbox").tag(ControlsConfig.ButtonIcons.xbox)
-                    Text("PlayStation").tag(ControlsConfig.ButtonIcons.playstation)
-                    Text("Steam").tag(ControlsConfig.ButtonIcons.steam)
-                }
+            ProfileSettingsSection(profiles: model.profiles, current: profile, isPlaying: model.isPlaying) {
+                model.selection = $0.uuid
             }
-            ButtonMappingSection(
-                rows: ControlsConfig.Action.allCases.map { action in
-                    ButtonMappingRow(id: action.rawValue, title: action.label, action: nil, isPressed: isPressed(action)) {
-                        Button {
-                            beginRecording(action)
-                        } label: {
-                            Text(recording == action ? String(localized: "Press a key…") : (config.keys[action] ?? action.defaultKey))
-                                .frame(minWidth: 112)
-                        }
-                    } controller: {
-                        padCell(action)
+            Group {
+                ControllersSection(controllers, accent: Palette.accent,
+                                   footer: Text("Each kind of controller keeps its own buttons. The game uses those of the one you used last when it starts.")) {
+                    Picker("Buttons shown in the game", selection: $config.icons) {
+                        Text("Automatic").tag(ControlsConfig.ButtonIcons.auto)
+                        Text("Nintendo").tag(ControlsConfig.ButtonIcons.nintendo)
+                        Text("Xbox").tag(ControlsConfig.ButtonIcons.xbox)
+                        Text("PlayStation").tag(ControlsConfig.ButtonIcons.playstation)
+                        Text("Steam").tag(ControlsConfig.ButtonIcons.steam)
                     }
-                },
-                swap: (.faceButtons, {
-                    let (a, b, x, y) = (pads[.a], pads[.b], pads[.x], pads[.y])
-                    pads[.a] = b; pads[.b] = a; pads[.x] = y; pads[.y] = x
-                }),
-                restore: {
+                }
+                ButtonMappingSection(
+                    rows: ControlsConfig.Action.allCases.map { action in
+                        ButtonMappingRow(id: action.rawValue, title: action.label, action: nil, isPressed: isPressed(action)) {
+                            Button {
+                                beginRecording(action)
+                            } label: {
+                                Text(recording == action ? String(localized: "Press a key…") : (config.keys[action] ?? action.defaultKey))
+                                    .frame(minWidth: 112)
+                            }
+                        } controller: {
+                            padCell(action)
+                        }
+                    },
+                    swap: (.faceButtons, {
+                        let (a, b, x, y) = (pads[.a], pads[.b], pads[.x], pads[.y])
+                        pads[.a] = b; pads[.b] = a; pads[.x] = y; pads[.y] = x
+                    }),
+                    restore: {
+                        stopRecording()
+                        padListening = nil
+                        config = ControlsConfig()
+                        pads = config.pads
+                    },
+                    canRestore: config != ControlsConfig() || pads != ControlsConfig().pads,
+                    accent: Palette.accentText,
+                    footer: Text("Click a key or a controller button, then press the new one. Saved in controls.ini for \(profile.name).")
+                )
+                .onAppear {
+                    load(profile)
+                    controllers.startWatchingPresses()
+                }
+                .onDisappear {
                     stopRecording()
                     padListening = nil
-                    config = ControlsConfig()
-                    pads = config.pads
-                },
-                canRestore: config != ControlsConfig() || pads != ControlsConfig().pads,
-                accent: Palette.accentText,
-                footer: Text("Click a key or a controller button, then press the new one. Saved in controls.ini for \(profile.name).")
-            )
-            .onAppear {
-                load(profile)
-                controllers.startWatchingPresses()
-            }
-            .onDisappear {
-                stopRecording()
-                padListening = nil
-                controllers.stopWatchingPresses()
-            }
-            .onChange(of: profile.uuid) { load(profile) }
-            .onChange(of: config) { _, newValue in
-                guard loadedProfileID == profile.uuid else { return }
-                // The controller's buttons are saved below, each controller's own.
-                var keys = newValue
-                keys.pads = ControlsConfig.load(from: ControlsConfig.file(in: profile.gameFolder)).pads
-                try? keys.save(to: ControlsConfig.file(in: profile.gameFolder))
-            }
-            .onChange(of: controllerPads) { _, newValue in
-                // Only a real change: showing the page must not make the file.
-                guard loadedProfileID == profile.uuid, newValue != ControlsConfig.controllerPads(in: profile.gameFolder) else { return }
-                do {
-                    try ControlsConfig.write(controllerPads: newValue, in: profile.gameFolder, controller: controllers.current)
-                } catch {
-                    model.log.post(.error, "Unable to save the controller's buttons: \(error.localizedDescription)", source: "Settings")
+                    controllers.stopWatchingPresses()
+                }
+                .onChange(of: profile.uuid) { load(profile) }
+                .onChange(of: config) { _, newValue in
+                    guard loadedProfileID == profile.uuid else { return }
+                    // The controller's buttons are saved below, each controller's own.
+                    var keys = newValue
+                    keys.pads = ControlsConfig.load(from: ControlsConfig.file(in: profile.gameFolder)).pads
+                    do {
+                        try keys.save(to: ControlsConfig.file(in: profile.gameFolder))
+                        saveError = nil
+                    } catch {
+                        saveError = String(localized: "Unable to save these settings: \(error.localizedDescription)")
+                        model.log.post(.error, "Unable to save the controls of \(profile.name): \(error.localizedDescription)", source: "Settings")
+                    }
+                }
+                .onChange(of: controllerPads) { _, newValue in
+                    // Only a real change: showing the page must not make the file.
+                    guard loadedProfileID == profile.uuid, newValue != ControlsConfig.controllerPads(in: profile.gameFolder) else { return }
+                    do {
+                        try ControlsConfig.write(controllerPads: newValue, in: profile.gameFolder, controller: controllers.current)
+                    } catch {
+                        model.log.post(.error, "Unable to save the controller's buttons: \(error.localizedDescription)", source: "Settings")
+                    }
+                }
+                .onChange(of: padListening) { _, action in
+                    if action != nil { listenForEscape() } else if recording == nil { stopRecording() }
                 }
             }
-            .onChange(of: padListening) { _, action in
-                if action != nil { listenForEscape() } else if recording == nil { stopRecording() }
-            }
+            .disabled(model.isPlaying)
+            // The game rewrites its files when it quits: read them again then.
+            .onChange(of: model.isPlaying) { load(profile) }
+            SettingsErrorSection(saveError)
         } else {
             Section {
                 Text("Install Egg of Time first to configure controls.")
