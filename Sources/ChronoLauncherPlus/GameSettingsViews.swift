@@ -359,10 +359,12 @@ struct ControlsSettingsView: View {
             ButtonMappingSection(
                 rows: ControlsConfig.Action.allCases.map { action in
                     ButtonMappingRow(id: action.rawValue, title: action.label, action: nil, isPressed: isPressed(action)) {
-                        Button(recording == action ? String(localized: "Press a key…") : (config.keys[action] ?? action.defaultKey)) {
+                        Button {
                             beginRecording(action)
+                        } label: {
+                            Text(recording == action ? String(localized: "Press a key…") : (config.keys[action] ?? action.defaultKey))
+                                .frame(minWidth: 112)
                         }
-                        .frame(width: 112)
                     } controller: {
                         padCell(action)
                     }
