@@ -346,8 +346,8 @@ struct ControlsSettingsView: View {
 
     var body: some View {
         if let profile = model.currentProfile {
-            Section {
-                ConnectedControllersList(controllers, accent: Palette.accent)
+            ControllersSection(controllers, accent: Palette.accent,
+                               footer: Text("Each kind of controller keeps its own buttons. The game uses those of the one you used last when it starts.")) {
                 Picker("Buttons shown in the game", selection: $config.icons) {
                     Text("Automatic").tag(ControlsConfig.ButtonIcons.auto)
                     Text("Nintendo").tag(ControlsConfig.ButtonIcons.nintendo)
@@ -355,42 +355,32 @@ struct ControlsSettingsView: View {
                     Text("PlayStation").tag(ControlsConfig.ButtonIcons.playstation)
                     Text("Steam").tag(ControlsConfig.ButtonIcons.steam)
                 }
-                ControllerIconsPicker(selection: Bindable(controllers).chosenIcons)
-                    .help("The buttons shown on this page")
-            } header: {
-                Text("Controllers")
-            } footer: {
-                Text("Each kind of controller keeps its own buttons. The game uses those of the one you used last when it starts.")
             }
-            Section {
-                ForEach(ControlsConfig.Action.allCases) { action in
-                    HStack {
-                        Text(action.label)
-                            .foregroundStyle(isPressed(action) ? AnyShapeStyle(Palette.accentText) : AnyShapeStyle(.primary))
-                            .frame(width: 120, alignment: .leading)
-                        Spacer()
+            ButtonMappingSection(
+                rows: ControlsConfig.Action.allCases.map { action in
+                    ButtonMappingRow(id: action.rawValue, title: action.label, action: nil, isPressed: isPressed(action)) {
                         Button(recording == action ? String(localized: "Press a key…") : (config.keys[action] ?? action.defaultKey)) {
                             beginRecording(action)
                         }
                         .frame(width: 112)
+                    } controller: {
                         padCell(action)
-                            .frame(width: 180, alignment: .leading)
                     }
-                }
-                HStack {
-                    Spacer()
-                    Button("Reset to Defaults") {
-                        stopRecording()
-                        padListening = nil
-                        config = ControlsConfig()
-                        pads = config.pads
-                    }
-                }
-            } header: {
-                Text("Bindings")
-            } footer: {
-                Text("Click a key or a controller button, then press the new one. Saved in controls.ini for \(profile.name).")
-            }
+                },
+                swap: (.faceButtons, {
+                    let (a, b, x, y) = (pads[.a], pads[.b], pads[.x], pads[.y])
+                    pads[.a] = b; pads[.b] = a; pads[.x] = y; pads[.y] = x
+                }),
+                restore: {
+                    stopRecording()
+                    padListening = nil
+                    config = ControlsConfig()
+                    pads = config.pads
+                },
+                canRestore: config != ControlsConfig() || pads != ControlsConfig().pads,
+                accent: Palette.accentText,
+                footer: Text("Click a key or a controller button, then press the new one. Saved in controls.ini for \(profile.name).")
+            )
             .onAppear {
                 load(profile)
                 controllers.startWatchingPresses()
