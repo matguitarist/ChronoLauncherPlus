@@ -1,5 +1,5 @@
 {
-  "originHash" : "dcaa2accb40c106c3309a54cb9a8ea0c3f06f54986ff7a229f9042c379cf361d",
+  "originHash" : "bbe1fdf88709a5aa4379a23021feee062643c563bb70a025b654fbad93a12fd5",
   "pins" : [
     {
       "identity" : "achievementskit",
@@ -69,8 +69,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/matguitarist/LauncherKit",
       "state" : {
-        "revision" : "680833f9fe530bb7373f416d0bd1a7cd5d33ceb3",
-        "version" : "0.8.0"
+        "revision" : "e760f6c04c668ce78c7d269f8d4b7c1ede044ea2",
+        "version" : "0.9.1"
       }
     },
     {

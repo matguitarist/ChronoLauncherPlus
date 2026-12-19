@@ -180,7 +180,6 @@ final class AppModel {
 
     var latestRelease: UpdateCheck.Latest?
     var checkingGameUpdates = false
-    var showReleaseNotes = false
 
     var shaderDownloadProgress: Double?
     var shaderError: String?

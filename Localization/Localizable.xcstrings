@@ -1091,16 +1091,6 @@
         }
       }
     },
-    "Egg of Time %@ is available": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Egg of Time %@ est disponible"
-          }
-        }
-      }
-    },
     "Egg of Time Achievements — %@": {
       "localizations": {
         "fr": {
@@ -2751,16 +2741,6 @@
         }
       }
     },
-    "Saves, settings and mods stay.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les sauvegardes, réglages et mods sont conservés."
-          }
-        }
-      }
-    },
     "Saves…": {
       "localizations": {
         "fr": {
@@ -3591,16 +3571,6 @@
         }
       }
     },
-    "Update": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mettre à jour"
-          }
-        }
-      }
-    },
     "Update Egg of Time": {
       "localizations": {
         "fr": {
@@ -3617,16 +3587,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mettre à jour les shaders"
-          }
-        }
-      }
-    },
-    "Update this profile to Egg of Time %@": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mettre à jour ce profil vers Egg of Time %@"
           }
         }
       }
@@ -3697,26 +3657,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tout ce que fait Chrono Launcher Plus s’inscrit ici : installations, mises à jour, et chaque lancement ou arrêt du jeu."
-          }
-        }
-      }
-    },
-    "What's New": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nouveautés"
-          }
-        }
-      }
-    },
-    "What's New in Egg of Time": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nouveautés d’Egg of Time"
           }
         }
       }

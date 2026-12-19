@@ -114,50 +114,6 @@ struct ScrollsWhenTall: ViewModifier {
     }
 }
 
-struct UpdateBanner: View {
-    @Environment(AppModel.self) private var model
-    let profile: Profile
-    let latest: UpdateCheck.Latest
-
-    var body: some View {
-        HStack(spacing: Space.md) {
-            Image(systemName: "arrow.triangle.2.circlepath")
-                .font(.title2)
-                .foregroundStyle(Palette.accentText)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: Space.xs) {
-                Text("Egg of Time \(latest.version) is available")
-                    .font(.headline)
-                Text("Saves, settings and mods stay.")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer(minLength: Space.lg)
-            Button("What's New") { model.showReleaseNotes = true }
-                .buttonStyle(.borderless)
-            Button("Update") { model.startInstall(updating: profile) }
-                .help("Update this profile to Egg of Time \(latest.version)")
-        }
-        .padding(Space.lg)
-        .frame(maxWidth: 560)
-        .cardBackground(Radius.banner)
-    }
-}
-
-struct GameReleaseNotesSheet: View {
-    let notes: [UpdateCheck.Notes]
-
-    var body: some View {
-        WhatsNewSheet(
-            title: String(localized: "What's New in Egg of Time"),
-            versions: notes.map(\.versionChanges),
-            repo: GameRelease.upstream,
-            accentText: Palette.accentText
-        )
-    }
-}
-
 struct ProfileSummary: View {
     @Environment(AppModel.self) private var model
     let profile: Profile
@@ -185,7 +141,16 @@ struct ProfileSummary: View {
                     .foregroundStyle(.secondary)
             }
             if let latest = model.latestRelease, model.hasUpdate(for: profile), !model.isPlaying, model.install == nil {
-                UpdateBanner(profile: profile, latest: latest)
+                EngineUpdateBanner(
+                    engine: "Egg of Time",
+                    version: latest.version,
+                    installedVersion: profile.gameVersion,
+                    versions: latest.notes(since: profile.gameVersion),
+                    repo: GameRelease.upstream,
+                    accentText: Palette.accentText
+                ) {
+                    model.startInstall(updating: profile)
+                }
             }
             playControls
             VStack(spacing: Space.sm) {
@@ -234,11 +199,6 @@ struct ProfileSummary: View {
             GameLogSheet(log: item.log, profileName: item.profileName)
         }
         .achievementsSheet(model.achievements, appearance: Achievements.appearance) { _ in Achievements.words }
-        .sheet(isPresented: $model.showReleaseNotes) {
-            if let latest = model.latestRelease {
-                GameReleaseNotesSheet(notes: latest.notes(since: profile.gameVersion))
-            }
-        }
         .onChange(of: model.lastGameFailure) { _, failure in
             if failure != nil { AccessibilityNotification.Announcement(String(localized: "The game stopped unexpectedly")).post() }
         }
