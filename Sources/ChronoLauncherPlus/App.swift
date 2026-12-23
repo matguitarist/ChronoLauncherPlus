@@ -25,6 +25,14 @@ struct ChronoLauncherPlusApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @State private var model = AppModel(container: Store.makeContainer())
 
+    init() {
+        ThemeStore.configure(brand: AccentOption(
+            id: "brand",
+            name: "Time Gate Azure",
+            shades: .init(light: 0x67D4F5, base: 0x0284C7, deep: 0x0369A1)
+        ))
+    }
+
     var body: some Scene {
         Window("Chrono Launcher Plus", id: "main") {
             ContentView()
