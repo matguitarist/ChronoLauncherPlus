@@ -76,6 +76,8 @@ extension SelfTest {
             } else {
                 skip("real ROM verified: set CHRONO_ROM_PATH to test")
             }
+
+            await checkSidebar(model: model)
         }
     }
 }
